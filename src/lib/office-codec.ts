@@ -1,5 +1,5 @@
 import JSZip from 'jszip';
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 
 function xmlEscape(s: string): string {
   return s
@@ -14,11 +14,74 @@ function toWinAnsi(text: string): string {
   return text.replace(/[^\x20-\x7E\xA0-\xFF]/g, '?');
 }
 
+function hasNonWinAnsi(text: string): boolean {
+  return /[^\x20-\x7E\xA0-\xFF]/.test(text);
+}
+
+/**
+ * Draws crisp vector text for WinAnsi scripts and seamlessly falls back to 2x HiDPI
+ * browser Canvas glyph rasterization for Devanagari, CJK, Arabic, and emoji scripts.
+ */
+async function drawTextLineSafe(
+  doc: PDFDocument,
+  page: PDFPage,
+  text: string,
+  opts: { x: number; y: number; size: number; font: PDFFont; isBold?: boolean; colorRgb: ReturnType<typeof rgb>; cssColor: string },
+) {
+  if (!hasNonWinAnsi(text) || typeof document === 'undefined') {
+    page.drawText(toWinAnsi(text), {
+      x: opts.x,
+      y: opts.y,
+      size: opts.size,
+      font: opts.font,
+      color: opts.colorRgb,
+    });
+    return;
+  }
+  const scale = 2;
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+  if (!ctx) {
+    page.drawText(toWinAnsi(text), { x: opts.x, y: opts.y, size: opts.size, font: opts.font, color: opts.colorRgb });
+    return;
+  }
+  const fontSpec = `${opts.isBold ? '700' : '400'} ${opts.size * scale}px Inter, system-ui, sans-serif`;
+  ctx.font = fontSpec;
+  const w = Math.max(8, Math.ceil(ctx.measureText(text).width) + 8);
+  const h = Math.ceil(opts.size * scale * 1.4);
+  c.width = w;
+  c.height = h;
+  const ctx2 = c.getContext('2d')!;
+  ctx2.font = fontSpec;
+  ctx2.fillStyle = opts.cssColor;
+  ctx2.textBaseline = 'top';
+  ctx2.fillText(text, 0, Math.round(opts.size * scale * 0.12));
+  const pngBlob = await new Promise<Blob | null>((res) => c.toBlob(res, 'image/png'));
+  if (!pngBlob) return;
+  const embedded = await doc.embedPng(await pngBlob.arrayBuffer());
+  page.drawImage(embedded, {
+    x: opts.x,
+    y: opts.y - opts.size * 0.25,
+    width: w / scale,
+    height: h / scale,
+  });
+}
+
 function wrapChars(text: string, maxChars: number): string[] {
   const words = text.split(/\s+/).filter(Boolean);
   const out: string[] = [];
   let line = '';
   for (const w of words) {
+    if (w.length > maxChars) {
+      if (line) {
+        out.push(line);
+        line = '';
+      }
+      for (let i = 0; i < w.length; i += maxChars) {
+        out.push(w.slice(i, i + maxChars));
+      }
+      continue;
+    }
     const candidate = line ? `${line} ${w}` : w;
     if (candidate.length > maxChars && line) {
       out.push(line);
@@ -233,24 +296,24 @@ export async function compileBlocksToPdf(blocks: OfficeBlock[]): Promise<Uint8Ar
     if (b.kind === 'h1' && b.text) {
       ensureSpace(34);
       y -= 6;
-      for (const l of wrapChars(toWinAnsi(b.text), 52)) {
+      for (const l of wrapChars(b.text, 52)) {
         ensureSpace(24);
-        page.drawText(l, { x: left, y, size: 17, font: bold, color: ink });
+        await drawTextLineSafe(doc, page, l, { x: left, y, size: 17, font: bold, isBold: true, colorRgb: ink, cssColor: '#0f1217' });
         y -= 22;
       }
       y -= 4;
     } else if (b.kind === 'h2' && b.text) {
       ensureSpace(26);
       y -= 4;
-      for (const l of wrapChars(toWinAnsi(b.text), 66)) {
+      for (const l of wrapChars(b.text, 66)) {
         ensureSpace(19);
-        page.drawText(l, { x: left, y, size: 13.5, font: bold, color: ink });
+        await drawTextLineSafe(doc, page, l, { x: left, y, size: 13.5, font: bold, isBold: true, colorRgb: ink, cssColor: '#0f1217' });
         y -= 18;
       }
     } else if (b.kind === 'p' && b.text) {
-      for (const l of wrapChars(toWinAnsi(b.text), 84)) {
+      for (const l of wrapChars(b.text, 84)) {
         ensureSpace(16);
-        page.drawText(l, { x: left, y, size: 10.5, font: regular, color: muted });
+        await drawTextLineSafe(doc, page, l, { x: left, y, size: 10.5, font: regular, colorRgb: muted, cssColor: '#474c59' });
         y -= 15;
       }
       y -= 4;
@@ -261,7 +324,7 @@ export async function compileBlocksToPdf(blocks: OfficeBlock[]): Promise<Uint8Ar
         ensureSpace(20);
         const row = b.rows[ri];
         for (let ci = 0; ci < Math.min(maxCols, 6); ci++) {
-          const val = toWinAnsi((row[ci] ?? '').slice(0, 28));
+          const val = (row[ci] ?? '').slice(0, 28);
           page.drawRectangle({
             x: left + ci * colW,
             y: y - 4,
@@ -271,12 +334,14 @@ export async function compileBlocksToPdf(blocks: OfficeBlock[]): Promise<Uint8Ar
             borderWidth: 0.6,
             color: ri === 0 ? rgb(0.95, 0.96, 0.98) : undefined,
           });
-          page.drawText(val, {
+          await drawTextLineSafe(doc, page, val, {
             x: left + ci * colW + 4,
             y: y + 1,
             size: 8.5,
             font: ri === 0 ? bold : regular,
-            color: ink,
+            isBold: ri === 0,
+            colorRgb: ink,
+            cssColor: '#0f1217',
           });
         }
         y -= 18;
@@ -301,7 +366,15 @@ export async function compileSheetsToPdf(sheets: XlsxSheetData[]): Promise<Uint8
   for (const sheet of sheets) {
     let page = doc.addPage([W, H]);
     let y = H - 48;
-    page.drawText(toWinAnsi(sheet.name), { x: left, y, size: 14, font: bold, color: rgb(0.08, 0.1, 0.14) });
+    await drawTextLineSafe(doc, page, sheet.name, {
+      x: left,
+      y,
+      size: 14,
+      font: bold,
+      isBold: true,
+      colorRgb: rgb(0.08, 0.1, 0.14),
+      cssColor: '#141923',
+    });
     y -= 24;
 
     const maxCols = Math.min(8, sheet.rows.reduce((m, r) => Math.max(m, r.length), 1));
@@ -314,7 +387,7 @@ export async function compileSheetsToPdf(sheets: XlsxSheetData[]): Promise<Uint8
       }
       const row = sheet.rows[ri];
       for (let ci = 0; ci < maxCols; ci++) {
-        const text = toWinAnsi((row[ci] ?? '').slice(0, 26));
+        const text = (row[ci] ?? '').slice(0, 26);
         page.drawRectangle({
           x: left + ci * colW,
           y: y - 4,
@@ -324,12 +397,14 @@ export async function compileSheetsToPdf(sheets: XlsxSheetData[]): Promise<Uint8
           borderWidth: 0.5,
           color: ri === 0 ? rgb(0.94, 0.96, 1) : undefined,
         });
-        page.drawText(text, {
+        await drawTextLineSafe(doc, page, text, {
           x: left + ci * colW + 4,
           y: y + 1,
           size: 8.5,
           font: ri === 0 ? bold : regular,
-          color: rgb(0.08, 0.09, 0.12),
+          isBold: ri === 0,
+          colorRgb: rgb(0.08, 0.09, 0.12),
+          cssColor: '#14171f',
         });
       }
       y -= 18;
@@ -353,16 +428,31 @@ export async function compileSlidesToPdf(slides: PptxSlideData[]): Promise<Uint8
     page.drawRectangle({ x: 0, y: H - 10, width: W, height: 10, color: rgb(0.15, 0.39, 0.92) });
 
     let y = H - 72;
-    for (const l of wrapChars(toWinAnsi(s.title), 46)) {
-      page.drawText(l, { x: 56, y, size: 24, font: bold, color: rgb(0.04, 0.05, 0.08) });
+    for (const l of wrapChars(s.title, 46)) {
+      await drawTextLineSafe(doc, page, l, {
+        x: 56,
+        y,
+        size: 24,
+        font: bold,
+        isBold: true,
+        colorRgb: rgb(0.04, 0.05, 0.08),
+        cssColor: '#0a0d14',
+      });
       y -= 30;
     }
     y -= 14;
     for (const line of s.lines.slice(0, 14)) {
       if (y < 48) break;
-      for (const wrapped of wrapChars(toWinAnsi(line), 72)) {
+      for (const wrapped of wrapChars(line, 72)) {
         if (y < 48) break;
-        page.drawText(`• ${wrapped}`, { x: 64, y, size: 15, font: regular, color: rgb(0.22, 0.24, 0.29) });
+        await drawTextLineSafe(doc, page, `• ${wrapped}`, {
+          x: 64,
+          y,
+          size: 15,
+          font: regular,
+          colorRgb: rgb(0.22, 0.24, 0.29),
+          cssColor: '#383d4a',
+        });
         y -= 22;
       }
       y -= 4;
@@ -656,15 +746,15 @@ export function summarizeTextOffline(rawText: string, maxBullets = 6): {
     'not', 'have', 'has', 'had', 'can', 'will', 'would', 'they', 'we', 'you', 'our', 'your',
   ]);
   const sentences = rawText
-    .replace(/\s+/g, ' ')
-    .split(/(?<=[.!?])\s+/)
+    .replace(/[ \t]+/g, ' ')
+    .split(/(?<=[.!?])\s+|\r?\n+/)
     .map((s) => s.trim())
-    .filter((s) => s.length > 24);
+    .filter((s) => s.length > 16);
 
   const freq = new Map<string, number>();
-  const allWords = rawText.toLowerCase().match(/[a-z0-9]{3,}/g) ?? [];
+  const allWords = rawText.toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) ?? [];
   for (const w of allWords) {
-    if (stopWords.has(w)) continue;
+    if (w.length < 3 || stopWords.has(w)) continue;
     freq.set(w, (freq.get(w) ?? 0) + 1);
   }
 
@@ -678,9 +768,9 @@ export function summarizeTextOffline(rawText: string, maxBullets = 6): {
   }
 
   const scored = sentences.map((sentence, index) => {
-    const words = sentence.toLowerCase().match(/[a-z0-9]{3,}/g) ?? [];
+    const words = sentence.toLowerCase().match(/[\p{L}\p{N}]{2,}/gu) ?? [];
     const score =
-      words.reduce((sum, w) => sum + (stopWords.has(w) ? 0 : (freq.get(w) ?? 0)), 0) /
+      words.reduce((sum, w) => sum + (w.length < 3 || stopWords.has(w) ? 0 : (freq.get(w) ?? 0)), 0) /
       Math.max(4, Math.sqrt(words.length));
     return { sentence, index, score };
   });

@@ -279,6 +279,13 @@ describe('color, cron, diff, text, ranges & magic bytes', () => {
     );
     expect(summary.summary).toHaveLength(2);
     expect(summary.topKeywords.length).toBeGreaterThan(2);
+
+    const bulletSummary = summarizeTextOffline(
+      '• Zero server uploads across all PDF utilities\n• Encrypted password handling via RC4 PDF security\n• Local OOXML generation with JSZip',
+      2,
+    );
+    expect(bulletSummary.summary).toHaveLength(2);
+    expect(bulletSummary.topKeywords[0]).toBe('pdf');
   });
 
   it('parses cron expressions and computes upcoming runs', () => {

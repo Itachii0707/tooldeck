@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { encryptPDF } from '@pdfsmaller/pdf-encrypt-lite';
+import { AlreadyEncryptedError, PasswordEncodingError, encryptPDF } from '@pdfsmaller/pdf-encrypt-lite';
 import { Download, Lock, ShieldCheck } from 'lucide-react';
 import { FileDropZone } from '../../components/FileDropZone';
 import { usePendingPayload } from '../../hooks/usePendingPayload';
@@ -52,7 +52,23 @@ export default function PdfProtectTool() {
         ),
       );
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      if (e instanceof AlreadyEncryptedError) {
+        setError(
+          pick(
+            '该 PDF 已经加密。请先使用「解锁 PDF」移除原密码后再重新加密。',
+            'This PDF is already encrypted. Unlock it first with "Unlock Password PDF" before re-encrypting.',
+          ),
+        );
+      } else if (e instanceof PasswordEncodingError) {
+        setError(
+          pick(
+            'RC4-128 加密密码仅支持标准拉丁/ASCII 字符。',
+            'RC4-128 PDF passwords must use standard Latin/ASCII characters (PDFDocEncoding).',
+          ),
+        );
+      } else {
+        setError(e instanceof Error ? e.message : String(e));
+      }
     } finally {
       setBusy(false);
     }
