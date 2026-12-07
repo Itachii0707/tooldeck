@@ -6,6 +6,7 @@ import { SearchModal } from './components/SearchModal';
 import { HomeView } from './components/HomeView';
 import { ToolShell } from './components/ToolShell';
 import { LegalModal, type LegalTab } from './components/LegalModal';
+import { WelcomeView } from './components/WelcomeView';
 import { useTheme, useToolCollections } from './hooks/usePreferences';
 import { PendingPayloadProvider } from './hooks/usePendingPayload';
 import { getToolCopy, useI18n } from './i18n';
@@ -54,12 +55,36 @@ export default function App() {
   const { favorites, recent, toggleFavorite, recordRecent, clearRecent } = useToolCollections();
 
   const [route, setRoute] = useState<ActiveRoute>(parseBrowserRoute);
+  const [showWelcome, setShowWelcome] = useState<boolean>(() => {
+    try {
+      const initial = parseBrowserRoute();
+      if (initial.type !== 'home') return false;
+      return localStorage.getItem('tooldeck-welcomed') !== '1';
+    } catch {
+      return false;
+    }
+  });
   const [searchOpen, setSearchOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [legalModal, setLegalModal] = useState<{ open: boolean; tab: LegalTab }>({
     open: false,
     tab: 'privacy',
   });
+
+  const enterWorkbench = useCallback(() => {
+    setShowWelcome(false);
+    try {
+      localStorage.setItem('tooldeck-welcomed', '1');
+    } catch {
+      // Ignore storage failures in restricted contexts.
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const reopenWelcome = useCallback(() => {
+    setShowWelcome(true);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
 
   // Upgrade legacy #/hash URLs smoothly into clean SEO History API paths on mount.
   useEffect(() => {
@@ -71,6 +96,12 @@ export default function App() {
 
   const navigate = useCallback(
     (next: ActiveRoute) => {
+      setShowWelcome(false);
+      try {
+        localStorage.setItem('tooldeck-welcomed', '1');
+      } catch {
+        // Ignore storage errors.
+      }
       setRoute(next);
       const targetPath = serializePath(next);
       if (window.location.pathname !== targetPath || window.location.hash) {
@@ -179,8 +210,15 @@ export default function App() {
             recentCount={recent.length}
           />
 
-          <main id="main" className="flex-1">
-            {route.type === 'tool' && currentTool ? (
+          <main id="main" className="flex flex-1 flex-col">
+            {showWelcome && route.type === 'home' ? (
+              <WelcomeView
+                onEnterWorkbench={enterWorkbench}
+                onSelectCategory={(category) => navigate({ type: 'category', category })}
+                onOpenSearch={() => setSearchOpen(true)}
+                onOpenLegal={openLegal}
+              />
+            ) : route.type === 'tool' && currentTool ? (
               <motion.div
                 key={`tool-${currentTool.id}`}
                 initial={{ opacity: 0, y: 8 }}
@@ -216,6 +254,7 @@ export default function App() {
                   onClearRecent={clearRecent}
                   onOpenDrawer={() => setDrawerOpen(true)}
                   onOpenLegal={openLegal}
+                  onOpenWelcome={reopenWelcome}
                 />
               </motion.div>
             )}

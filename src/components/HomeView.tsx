@@ -16,6 +16,8 @@ import { CATEGORIES, TOOLS, getToolById } from '../tools/registry';
 import type { CategoryId, ToolDefinition } from '../types/tool';
 import { BrandMark } from './BrandMark';
 import type { LegalTab } from './LegalModal';
+import { MarqueeBanner } from './MarqueeBanner';
+import { StaggerText } from './StaggerText';
 import { UniversalDropzone } from './UniversalDropzone';
 
 interface HomeViewProps {
@@ -29,6 +31,7 @@ interface HomeViewProps {
   onClearRecent: () => void;
   onOpenDrawer?: () => void;
   onOpenLegal?: (tab: LegalTab) => void;
+  onOpenWelcome?: () => void;
 }
 
 const CATEGORY_COLOR_MAP = new Map(CATEGORIES.map((c) => [c.id, c.colorVar]));
@@ -46,6 +49,7 @@ export function HomeView({
   onClearRecent,
   onOpenDrawer,
   onOpenLegal,
+  onOpenWelcome,
 }: HomeViewProps) {
   const { locale, t, pick } = useI18n();
   const [query, setQuery] = useState('');
@@ -134,28 +138,20 @@ export function HomeView({
       {mode === 'home' && !selectedCategory && !query && (
         <section className="grid items-center gap-6 py-7 sm:gap-8 sm:py-10 lg:grid-cols-12 lg:py-12">
           <div className="space-y-5 lg:col-span-7">
-            {/* Crisp Display Typography (No eyebrow, no copycat highlight box) */}
+            {/* Crisp Staggered Display Typography (Option 1 Kinetic Entrance) */}
             {locale === 'en' ? (
-              <motion.h1
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.28, ease: HERO_EASE }}
-                className="font-display-tangled text-balance text-[clamp(2.35rem,5vw,3.9rem)] leading-[0.98] tracking-tight text-[var(--ink)]"
-              >
-                <span className="block">One private deck.</span>
-                <span className="mt-1 block text-[var(--brand)] tabular-nums">
-                  {TOOLS.length} local tools.
-                </span>
-              </motion.h1>
+              <h1 className="font-display-tangled text-balance text-[clamp(2.35rem,5vw,3.9rem)] leading-[0.98] tracking-tight text-[var(--ink)]">
+                <StaggerText text="One private deck." className="block" startIndex={0} />
+                <StaggerText
+                  text={`${TOOLS.length} local tools.`}
+                  className="mt-1 block text-[var(--brand)] tabular-nums"
+                  startIndex={17}
+                />
+              </h1>
             ) : (
-              <motion.h1
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.28, ease: HERO_EASE }}
-                className="font-display-tangled text-balance text-3xl leading-[1.06] tracking-tight text-[var(--ink)] sm:text-4xl lg:text-[46px]"
-              >
-                {t.home.heroTitle}
-              </motion.h1>
+              <h1 className="font-display-tangled text-balance text-3xl leading-[1.06] tracking-tight text-[var(--ink)] sm:text-4xl lg:text-[46px]">
+                <StaggerText text={t.home.heroTitle} />
+              </h1>
             )}
 
             <motion.p
@@ -227,6 +223,11 @@ export function HomeView({
             <UniversalDropzone onOpenTool={onSelectTool} />
           </motion.div>
         </section>
+      )}
+
+      {/* Looping Capability Marquee Banner */}
+      {mode === 'home' && !selectedCategory && !query && (
+        <MarqueeBanner className="mb-5" />
       )}
 
       {/* Quick-Launch Favorites / Recent Strip */}
@@ -752,24 +753,35 @@ export function HomeView({
           <span>{t.home.footerNote}</span>
         </div>
         <div className="flex flex-wrap items-center gap-4">
-          {onOpenLegal && (
-            <nav aria-label="Legal and documentation" className="flex items-center gap-3">
+          <nav aria-label="Legal and documentation" className="flex items-center gap-3">
+            {onOpenWelcome && (
               <button
                 type="button"
-                onClick={() => onOpenLegal('privacy')}
+                onClick={onOpenWelcome}
                 className="font-medium text-[var(--ink-2)] underline-offset-4 transition-colors hover:text-[var(--ink)] hover:underline"
               >
-                Privacy &amp; Terms
+                Quick Guide
               </button>
-              <button
-                type="button"
-                onClick={() => onOpenLegal('offline')}
-                className="font-medium text-[var(--ink-2)] underline-offset-4 transition-colors hover:text-[var(--ink)] hover:underline"
-              >
-                Offline PWA
-              </button>
-            </nav>
-          )}
+            )}
+            {onOpenLegal && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onOpenLegal('privacy')}
+                  className="font-medium text-[var(--ink-2)] underline-offset-4 transition-colors hover:text-[var(--ink)] hover:underline"
+                >
+                  Privacy &amp; Terms
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenLegal('offline')}
+                  className="font-medium text-[var(--ink-2)] underline-offset-4 transition-colors hover:text-[var(--ink)] hover:underline"
+                >
+                  Offline PWA
+                </button>
+              </>
+            )}
+          </nav>
           <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] text-[var(--ink)]">
             <span className="size-2 rounded-full bg-[var(--success)]" aria-hidden="true" />
             <span>{t.nav.localBadge}</span>
