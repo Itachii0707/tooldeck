@@ -1,17 +1,30 @@
-# ToolDeck
-
-**691 privacy-first browser utilities across 12 categories — 100% client-side processing, zero server uploads, kinetic motion UI, Light & Dark modes, and 8 languages with RTL support.**
+<div align="center">
+  <a href="https://tooldeck.vercel.app/">
+    <img src="./public/favicon.svg" alt="ToolDeck Icon" width="76" height="76" />
+  </a>
+  <h1>ToolDeck</h1>
+  <p>
+    <strong>691 privacy-first browser utilities across 12 categories — 100% client-side, offline-ready PWA, 11 languages, zero uploads.</strong>
+  </p>
+  <p>
+    <a href="https://tooldeck.vercel.app/"><strong>Live App on Vercel</strong></a> ·
+    <a href="https://tooldeck.vercel.app/sitemap.xml">Sitemap</a> ·
+    <a href="#complete-tool-directory-691-tools-across-12-categories">Tool Directory</a> ·
+    <a href="#local-development--verification">Run Locally</a>
+  </p>
+</div>
 
 ---
 
 ## Why ToolDeck
 
-- **Zero Server Uploads:** Every image filter, PDF merge/split/compress/organize/edit/sign/redact/compare/stamp/invoice operation, animated GIF synthesis, ZIP archive operation, AES-256-GCM encryption, TOTP 2FA calculation, ECDSA/RSA key pair generation, audio DSP waveform export, and code conversion executes directly in browser memory via Web Crypto, HTML5 Canvas, Web Audio API, `pdf-lib`, `pdfjs-dist` (bundled local worker), `jszip`, and `qrcode`.
-- **Smart Auto-Router Dropzone:** Drop any local file (`.pdf`, `.png`, `.jpg`, `.webp`, `.svg`, `.zip`, binary magic bytes) or paste raw text (JSON, JWT, SQL, CSV, YAML, URL, Hex color) directly on the home workbench to detect its format and jump straight into matching tools with your payload preloaded.
-- **Kinetic UI & Collapsible Category Navigation:** Built with `motion/react` (`prefers-reduced-motion` compliant), tight-tracked editorial display typography, a slide-out **Categories Drawer** that auto-closes when a tool is selected, and instant `Ctrl+K` / `Cmd+K` cross-language fuzzy command search.
-- **Responsive Light & Dark Themes:** Engineered with WCAG AA+ high-contrast surface tokens across Desktop (`1440px+`), Tablet (`768px+`), and Mobile (`390px+`), supporting seamless Light & Dark theme switching.
-- **Multilingual & RTL Ready (8 Languages):** Full UI & category localization in **English**, **Simplified Chinese (`zh-CN`)**, **Japanese (`ja`)**, **Korean (`ko`)**, **Vietnamese (`vi`)**, **Arabic (`ar` with `dir="rtl"`)**, **Spanish (`es`)**, and **Portuguese (`pt`)**.
-- **Code-Split Performance:** Every tool workbench and specialized engine loads lazily on demand (`React.lazy`) with separated vendor chunks for React, Motion, Icons, `pdf-lib`, `jszip`, and `qrcode`.
+- **Zero Server Uploads:** Every image filter, PDF merge/split/compress/organize/edit/sign/redact/compare/stamp/OCR/OOXML conversion, animated GIF synthesis, ZIP archive action, AES-256-GCM encryption, TOTP 2FA calculation, ECDSA/RSA key pair generation, audio DSP waveform export, and code transform runs directly in browser memory via Web Crypto, HTML5 Canvas, Web Audio API, `pdf-lib`, `pdfjs-dist` (bundled local worker), `@pdfsmaller/pdf-encrypt-lite`, `jszip`, `tesseract.js`, and `qrcode`.
+- **Offline PWA & Self-Hosted Fonts:** Bundles self-hosted `@fontsource/inter`, `@fontsource/archivo`, and `@fontsource/jetbrains-mono` (`0` external font requests on load) with a postbuild-generated Service Worker (`sw.js`) and `manifest.webmanifest` so core tools work offline and install cleanly.
+- **Smart Auto-Router Dropzone & Task Chaining:** Drop any local file (`.pdf`, `.docx`, `.xlsx`, `.pptx`, `.png`, `.jpg`, `.webp`, `.svg`, `.zip`, binary hex) or paste raw text (JSON, JWT, SQL, CSV, YAML, URL, Color) on `/` to route straight into matching tools with payload preloaded, then chain outputs across consecutive tools.
+- **Responsive Multi-Device UI (`360px`–`1440px+`):** Kinetic `motion/react` interface (`prefers-reduced-motion` compliant), Light & Dark WCAG AA+ themes, touch-friendly controls (`44px+` coarse-pointer targets, `100dvh`), collapsible **Categories Drawer**, semantic icons across all 691 tools, and `Ctrl+K` / `Cmd+K` cross-language search.
+- **Global Multilingual & RTL Support (11 Languages):** **English (`en`)**, **Simplified Chinese (`zh-CN`)**, **Spanish (`es`)**, **French (`fr`)**, **German (`de`)**, **Portuguese (`pt`)**, **Hindi (`hi`)**, **Arabic (`ar` with `dir="rtl"`)**, **Japanese (`ja`)**, **Korean (`ko`)**, and **Vietnamese (`vi`)** with lazy-loaded UI phrase translations.
+- **Hardened Security & Recovery:** `Content-Security-Policy`, `X-Frame-Options: DENY`, `HSTS preload`, `nosniff`, scoped `Permissions-Policy`, XML/SVG output escaping, isolated `ErrorBoundary` crash recovery, and built-in **Privacy, Terms & Offline PWA** documentation modal.
+- **SEO-Ready Clean Routing:** History API URLs (`/tool/<id>`, `/category/<id>`) with automatic legacy `#/` redirects, dynamic `<title>` / `<meta>` / `<link rel="canonical">`, `public/og-image.png` (`1200×630`), `robots.txt`, and auto-generated `sitemap.xml` (`704` URLs).
 
 ---
 
@@ -37,9 +50,9 @@
 ## Tech Stack
 
 - **Framework:** React 19 + TypeScript 5.7 + Vite 7
-- **Styling & Motion:** Tailwind CSS v4 + custom design tokens (`src/styles/theme.css`) + `motion` (`motion/react`) + `lucide-react`
+- **Styling, Fonts & Motion:** Tailwind CSS v4 + `@fontsource/inter`, `@fontsource/archivo`, `@fontsource/jetbrains-mono` + `motion` (`motion/react`) + `lucide-react`
 - **Client-Side Libraries:** `pdf-lib`, `pdfjs-dist` (local worker), `@pdfsmaller/pdf-encrypt-lite`, `tesseract.js` (WASM OCR), `jszip`, `qrcode`
-- **Testing:** Vitest + headless Chrome E2E verification
+- **Testing & QA:** Vitest 5 (`vitest run`), TypeScript (`tsc --noEmit`), Brave DevTools CDP live QA
 
 ---
 
@@ -58,7 +71,7 @@ npm run typecheck
 # Run unit & catalog integrity tests
 npm run test
 
-# Build optimized production bundle into dist/
+# Build optimized production bundle, sitemap.xml & sw.js into dist/
 npm run build
 
 # Preview production bundle locally
@@ -71,24 +84,28 @@ npm run preview
 
 ```text
 tooldeck/
-├── public/                        # App icon & web manifest
+├── .github/workflows/ci.yml       # GitHub Actions CI (typecheck, vitest, build)
+├── public/                        # Brand favicon.svg, og-image.png, manifest.webmanifest, robots.txt
+├── scripts/postbuild.mjs          # Generates dist/sitemap.xml (704 URLs) & offline PWA dist/sw.js
 ├── src/
-│   ├── components/                # TopNav, CategoryDrawer, HomeView, ToolShell, SearchModal, Dropzones
+│   ├── components/                # BrandMark, TopNav, CategoryDrawer, HomeView, ToolShell, LegalModal, ErrorBoundary
 │   ├── hooks/                     # Theme/favorites/recent preferences & drop-router pending payload
-│   ├── i18n/                      # 8 locale packs (including AR RTL) & fallback copy resolver
-│   ├── lib/                       # Pure client-side codecs, crypto, cron, diff, search, SQL & SVG utils
-│   ├── styles/theme.css           # Light/Dark semantic tokens & typography primitives
+│   ├── i18n/                      # 11 locale packs (including AR RTL) & lazy UI phrase translations
+│   ├── lib/                       # Client-side codecs, crypto, cron, diff, search, SQL & SVG utils
+│   ├── styles/theme.css           # Light/Dark semantic tokens, responsive media rules & Lucide stroke weights
 │   └── tools/
+│       ├── iconResolver.ts        # Semantic Lucide icon mapper across all 691 tools
 │       ├── catalog/               # Typed tool specifications across 10 catalogs
 │       ├── engines/               # Lazy-loaded multi-tool workbench engines
-│       └── <category>/            # 38 dedicated single-purpose interactive workbenches
+│       └── <category>/            # Dedicated single-purpose interactive workbenches
+├── vercel.json                    # Security headers (CSP, DENY, HSTS, Permissions-Policy) & SPA rewrites
 └── vite.config.ts                 # Code-split Vite rollup configuration
 ```
 
 ## Keyboard Shortcuts
 
-- **`Ctrl + K` / `Cmd + K`** — Open global command search across all 691 tools and 8 languages
-- **`Escape`** — Close active modal or Category Sidebar drawer
+- **`Ctrl + K` / `Cmd + K`** — Open global command search across all 691 tools and 11 languages
+- **`Escape`** — Close active modal, Legal dialog, or Category Sidebar drawer
 
 ## License
 
