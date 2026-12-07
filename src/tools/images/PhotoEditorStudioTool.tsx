@@ -715,11 +715,11 @@ export default function PhotoEditorStudioTool({ toolId }: { toolId?: string }) {
           )}
 
           <div
-            className="flex justify-center overflow-auto rounded-xl border border-[var(--edge)] p-4"
+            className="flex justify-center overflow-auto rounded-xl border border-[var(--edge)] bg-[var(--surface-2)] p-4"
             style={{
               backgroundImage:
                 mode === 'smart-background-remover'
-                  ? 'linear-gradient(45deg, #e4e4e7 25%, transparent 25%), linear-gradient(-45deg, #e4e4e7 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e4e4e7 75%), linear-gradient(-45deg, transparent 75%, #e4e4e7 75%)'
+                  ? 'linear-gradient(45deg, rgba(128,128,128,0.16) 25%, transparent 25%), linear-gradient(-45deg, rgba(128,128,128,0.16) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(128,128,128,0.16) 75%), linear-gradient(-45deg, transparent 75%, rgba(128,128,128,0.16) 75%)'
                   : undefined,
               backgroundSize: '20px 20px',
               backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',

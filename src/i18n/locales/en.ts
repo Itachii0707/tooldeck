@@ -119,8 +119,8 @@ export const en: LocaleMessages = {
     },
     'image-crop-resize': {
       title: 'Image Resize & Aspect Crop',
-      summary: 'Resize, aspect-ratio crop, rotate & flip',
-      description: 'Center-crop to 1:1, 16:9, 4:3, or 9:16, resize by pixels, rotate 90°, or flip horizontally and vertically.',
+      summary: 'Interactive crop box, aspect lock, resize, rotate & flip',
+      description: 'Drag custom crop bounds freely or lock 1:1, 16:9, 4:3, or 9:16 ratios, resize by pixels, rotate 90°, or flip horizontally and vertically.',
     },
     'image-base64': {
       title: 'Image ↔ Base64 Converter',
