@@ -574,12 +574,20 @@ function CsvChartVisualizer() {
     });
   }, [csv]);
 
+  const escapeXml = (s: string) =>
+    s
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
   const maxVal = Math.max(1, ...bars.map((b) => b.value));
   const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 ${40 + bars.length * 36}">${bars
     .map((b, i) => {
       const y = 16 + i * 36;
       const w = Math.round((b.value / maxVal) * 380);
-      return `<text x="12" y="${y + 18}" font-family="Inter,sans-serif" font-size="12" fill="currentColor">${b.label}</text><rect x="135" y="${y + 4}" width="${w}" height="20" rx="4" fill="#2563eb"/><text x="${145 + w}" y="${y + 18}" font-family="monospace" font-size="12" fill="currentColor">${b.value}</text>`;
+      return `<text x="12" y="${y + 18}" font-family="Inter,sans-serif" font-size="12" fill="currentColor">${escapeXml(b.label)}</text><rect x="135" y="${y + 4}" width="${w}" height="20" rx="4" fill="#2563eb"/><text x="${145 + w}" y="${y + 18}" font-family="monospace" font-size="12" fill="currentColor">${escapeXml(String(b.value))}</text>`;
     })
     .join('')}</svg>`;
 
@@ -827,7 +835,13 @@ function BarcodeStudio() {
     for (let i = 0; i < bits.length; i++) {
       if (bits[i] === '1') rects += `<rect x="${12 + i * 2}" y="12" width="2" height="72" fill="#09090b"/>`;
     }
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 106"><rect width="${width}" height="106" fill="#ffffff"/>${rects}<text x="${width / 2}" y="99" text-anchor="middle" font-family="monospace" font-size="11" fill="#09090b">${text || 'TOOLDECK'}</text></svg>`;
+    const safeLabel = (text || 'TOOLDECK')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 106"><rect width="${width}" height="106" fill="#ffffff"/>${rects}<text x="${width / 2}" y="99" text-anchor="middle" font-family="monospace" font-size="11" fill="#09090b">${safeLabel}</text></svg>`;
   }, [bits, width, text]);
 
   return (
