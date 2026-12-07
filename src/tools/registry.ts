@@ -58,6 +58,8 @@ import { PDF_CATALOG } from './catalog/pdfCatalog';
 import { DEV_CATALOG } from './catalog/devCatalog';
 import { SECURITY_CATALOG } from './catalog/securityCatalog';
 import { MEDIA_SOCIAL_CATALOG } from './catalog/mediaSocialCatalog';
+import { BUSINESS_PDF_CATALOG } from './catalog/businessPdfCatalog';
+import { STUDIO_CATALOG } from './catalog/studioCatalog';
 
 const UnitEngineTool = lazy(() => import('./engines/UnitEngineTool'));
 const TextEngineTool = lazy(() => import('./engines/TextEngineTool'));
@@ -67,6 +69,8 @@ const PdfEngineTool = lazy(() => import('./engines/PdfEngineTool'));
 const DevEngineTool = lazy(() => import('./engines/DevEngineTool'));
 const SecurityEngineTool = lazy(() => import('./engines/SecurityEngineTool'));
 const MediaSocialEngineTool = lazy(() => import('./engines/MediaSocialEngineTool'));
+const BusinessPdfEngineTool = lazy(() => import('./engines/BusinessPdfEngineTool'));
+const StudioAppsEngineTool = lazy(() => import('./engines/StudioAppsEngineTool'));
 
 const CATEGORY_DEFAULT_ICON: Record<CategoryId, typeof Wrench> = {
   images: Image,
@@ -486,10 +490,32 @@ function buildCatalogTools(): ToolDefinition[] {
     component: MediaSocialEngineTool,
   }));
 
+  const fromBusinessPdf: ToolDefinition[] = BUSINESS_PDF_CATALOG.map((item) => ({
+    id: item.id,
+    category: 'business',
+    icon: Briefcase,
+    title: item.title,
+    summary: item.summary,
+    keywords: [item.title.toLowerCase(), item.id.replace(/-/g, ' '), 'business', 'pdf', 'invoice'],
+    component: BusinessPdfEngineTool,
+  }));
+
+  const fromStudioApps: ToolDefinition[] = STUDIO_CATALOG.map((item) => ({
+    id: item.id,
+    category: item.category,
+    icon: CATEGORY_DEFAULT_ICON[item.category],
+    title: item.title,
+    summary: item.summary,
+    keywords: [item.title.toLowerCase(), item.id.replace(/-/g, ' '), item.category],
+    component: StudioAppsEngineTool,
+  }));
+
   const merged: ToolDefinition[] = [];
   const seen = new Set<string>();
   for (const tool of [
     ...CORE_TOOLS,
+    ...fromStudioApps,
+    ...fromBusinessPdf,
     ...fromImages,
     ...fromPdf,
     ...fromDev,

@@ -142,4 +142,10 @@ export const DEV_CATALOG: DevToolSpec[] = [
   { id: 'tailwind-color-matcher', category: 'design', title: 'HEX to Nearest Tailwind Token', summary: 'Find closest Tailwind neutral/brand palette token', sample: '#4B5563' },
   { id: 'typography-scale-calc', category: 'design', title: 'Modular Typography Scale Generator', summary: 'Generate h1–small rem/px font scale by ratio (1.25 / 1.333)', sample: '16', paramLabel: 'Ratio (e.g. 1.25 or 1.333)', defaultParam: '1.25' },
   { id: 'fluid-clamp-generator', category: 'design', title: 'CSS Fluid clamp() Calculator', summary: 'Compute fluid viewport clamp(min, preferred, max) CSS', sample: '16, 48', paramLabel: 'Viewport min,max px', defaultParam: '375, 1280' },
+  { id: 'neo-brutalism-css', category: 'design', title: 'CSS Hard-Offset Card Generator', summary: 'Generate crisp 2px border + offset box-shadow CSS', sample: '#2563eb' },
+  { id: 'neumorphism-css', category: 'design', title: 'Soft Extruded Surface CSS', summary: 'Generate subtle dual-light surface depth CSS declarations', sample: '#f4f4f5' },
+  { id: 'css-button-generator', category: 'design', title: 'CSS Pill Button Builder', summary: 'Generate accessible CSS button styles with hover & focus ring', sample: '#2563eb' },
+  { id: 'sql-in-clause-gen', category: 'developer', title: 'List to SQL IN (...) Clause', summary: 'Convert newline items into quoted SQL IN (...) lists', sample: 'alice@example.com\nbob@example.com\ncharlie@example.com' },
+  { id: 'regex-match-extractor', category: 'developer', title: 'Regex Global Match Extractor', summary: 'Extract all matching tokens line-by-line from text', sample: 'Order #1024 shipped on 2026-12-01; Order #2048 pending.', paramLabel: 'RegExp pattern', defaultParam: '#\\d+' },
+  { id: 'git-branch-slugifier', category: 'developer', title: 'Git Branch Name Formatter', summary: 'Convert ticket titles cleanly into feat/issue-slug branches', sample: 'FIX: Login Modal Focus Ring on Safari', paramLabel: 'Prefix (feat / fix / chore)', defaultParam: 'feat' },
 ];

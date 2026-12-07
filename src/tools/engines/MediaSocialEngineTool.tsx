@@ -201,6 +201,36 @@ export default function MediaSocialEngineTool({ toolId }: { toolId?: string }) {
           const ratio = Math.max(1e-9, Number(input) || 1);
           return `Amplitude dB (20·log₁₀): ${(20 * Math.log10(ratio)).toFixed(2)} dB\nPower dB (10·log₁₀):     ${(10 * Math.log10(ratio)).toFixed(2)} dB`;
         }
+        case 'social-fancy-unicode': {
+          const mapText = (s: string, upA: number, lowA: number, dig0?: number) =>
+            Array.from(s)
+              .map((ch) => {
+                const c = ch.charCodeAt(0);
+                if (c >= 65 && c <= 90) return String.fromCodePoint(upA + (c - 65));
+                if (c >= 97 && c <= 122) return String.fromCodePoint(lowA + (c - 97));
+                if (dig0 && c >= 48 && c <= 57) return String.fromCodePoint(dig0 + (c - 48));
+                return ch;
+              })
+              .join('');
+          return [
+            `Bold Sans:   ${mapText(input, 0x1d5d4, 0x1d5ee, 0x1d7ec)}`,
+            `Italic Sans: ${mapText(input, 0x1d608, 0x1d622)}`,
+            `Monospace:   ${mapText(input, 0x1d670, 0x1d68a, 0x1d7f6)}`,
+            `Double-Str:  ${mapText(input, 0x1d538, 0x1d552, 0x1d7d8)}`,
+          ].join('\n');
+        }
+        case 'podcast-time-calc': {
+          let totalSec = 0;
+          for (const line of input.split(/\r?\n/)) {
+            const p = line.trim().split(':').map(Number);
+            if (p.length === 2 && p.every(Number.isFinite)) totalSec += p[0] * 60 + p[1];
+            else if (p.length === 3 && p.every(Number.isFinite)) totalSec += p[0] * 3600 + p[1] * 60 + p[2];
+          }
+          const h = Math.floor(totalSec / 3600);
+          const m = Math.floor((totalSec % 3600) / 60);
+          const s = totalSec % 60;
+          return `Total Duration: ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} (${totalSec}s)`;
+        }
         default:
           return '';
       }
@@ -246,10 +276,33 @@ export default function MediaSocialEngineTool({ toolId }: { toolId?: string }) {
       const timer = setInterval(tick, (60 / bpm) * 1000);
       stopAudioRef.current = () => clearInterval(timer);
       setPlaying(true);
-    } else if (spec.id === 'white-noise-generator') {
+    } else if (spec.id === 'white-noise-generator' || spec.id === 'pink-noise-generator' || spec.id === 'brown-noise-generator') {
       const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
       const data = buf.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      if (spec.id === 'white-noise-generator') {
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      } else if (spec.id === 'pink-noise-generator') {
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < data.length; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + w * 0.0555179;
+          b1 = 0.99332 * b1 + w * 0.0750759;
+          b2 = 0.969 * b2 + w * 0.153852;
+          b3 = 0.8665 * b3 + w * 0.3104856;
+          b4 = 0.55 * b4 + w * 0.5329522;
+          b5 = -0.7616 * b5 - w * 0.016898;
+          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
+          b6 = w * 0.115926;
+        }
+      } else {
+        let lastOut = 0;
+        for (let i = 0; i < data.length; i++) {
+          const w = Math.random() * 2 - 1;
+          data[i] = (lastOut + 0.02 * w) / 1.02;
+          lastOut = data[i];
+          data[i] *= 3.2;
+        }
+      }
       const src = ctx.createBufferSource();
       src.buffer = buf;
       src.loop = true;
@@ -258,6 +311,33 @@ export default function MediaSocialEngineTool({ toolId }: { toolId?: string }) {
       src.connect(g).connect(ctx.destination);
       src.start();
       stopAudioRef.current = () => { src.stop(); src.disconnect(); };
+      setPlaying(true);
+    } else if (spec.id === 'binaural-beats-synth') {
+      const beatHz = Math.max(1, Math.min(40, Number(input) || 10));
+      const merger = ctx.createChannelMerger(2);
+      const oscL = ctx.createOscillator();
+      const oscR = ctx.createOscillator();
+      const g = ctx.createGain();
+      oscL.frequency.value = 200;
+      oscR.frequency.value = 200 + beatHz;
+      g.gain.value = 0.12;
+      oscL.connect(merger, 0, 0);
+      oscR.connect(merger, 0, 1);
+      merger.connect(g).connect(ctx.destination);
+      oscL.start();
+      oscR.start();
+      stopAudioRef.current = () => { oscL.stop(); oscR.stop(); merger.disconnect(); };
+      setPlaying(true);
+    } else if (spec.id === 'frequency-sweep-gen') {
+      const targetHz = Math.max(100, Math.min(18000, Number(input) || 1200));
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.frequency.setValueAtTime(20, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(targetHz, ctx.currentTime + 4);
+      g.gain.value = 0.14;
+      osc.connect(g).connect(ctx.destination);
+      osc.start();
+      stopAudioRef.current = () => { osc.stop(); osc.disconnect(); };
       setPlaying(true);
     }
   };
@@ -309,6 +389,43 @@ export default function MediaSocialEngineTool({ toolId }: { toolId?: string }) {
         out.copyToChannel(scaled, c);
       }
       setFileDownload({ blob: encodeWav(out), name: `${f.name.replace(/\.[^.]+$/, '')}-boosted.wav` });
+    } else if (spec.id === 'audio-normalize-wav') {
+      let peak = 0.0001;
+      for (let c = 0; c < decoded.numberOfChannels; c++) {
+        const s = decoded.getChannelData(c);
+        for (let i = 0; i < s.length; i++) peak = Math.max(peak, Math.abs(s[i]));
+      }
+      const mult = 0.98 / peak;
+      const out = ctx.createBuffer(decoded.numberOfChannels, decoded.length, decoded.sampleRate);
+      for (let c = 0; c < decoded.numberOfChannels; c++) {
+        const s = decoded.getChannelData(c);
+        const norm = new Float32Array(s.length);
+        for (let i = 0; i < s.length; i++) norm[i] = Math.max(-1, Math.min(1, s[i] * mult));
+        out.copyToChannel(norm, c);
+      }
+      setFileDownload({ blob: encodeWav(out), name: `${f.name.replace(/\.[^.]+$/, '')}-normalized.wav` });
+    } else if (spec.id === 'audio-fade-wav') {
+      const fadeSamples = Math.min(Math.floor(decoded.length / 3), Math.floor(decoded.sampleRate * 1.5));
+      const out = ctx.createBuffer(decoded.numberOfChannels, decoded.length, decoded.sampleRate);
+      for (let c = 0; c < decoded.numberOfChannels; c++) {
+        const res = new Float32Array(decoded.getChannelData(c));
+        for (let i = 0; i < fadeSamples; i++) {
+          const factor = i / Math.max(1, fadeSamples);
+          res[i] *= factor;
+          res[res.length - 1 - i] *= factor;
+        }
+        out.copyToChannel(res, c);
+      }
+      setFileDownload({ blob: encodeWav(out), name: `${f.name.replace(/\.[^.]+$/, '')}-faded.wav` });
+    } else if (spec.id === 'audio-mono-wav') {
+      const out = ctx.createBuffer(1, decoded.length, decoded.sampleRate);
+      const mono = new Float32Array(decoded.length);
+      for (let c = 0; c < decoded.numberOfChannels; c++) {
+        const s = decoded.getChannelData(c);
+        for (let i = 0; i < decoded.length; i++) mono[i] += s[i] / decoded.numberOfChannels;
+      }
+      out.copyToChannel(mono, 0);
+      setFileDownload({ blob: encodeWav(out), name: `${f.name.replace(/\.[^.]+$/, '')}-mono.wav` });
     }
   };
 
@@ -337,12 +454,18 @@ export default function MediaSocialEngineTool({ toolId }: { toolId?: string }) {
   };
 
   // Interactive audio synthesizers
-  if (['tone-generator', 'metronome-bpm', 'white-noise-generator'].includes(spec.id)) {
+  if (['tone-generator', 'metronome-bpm', 'white-noise-generator', 'pink-noise-generator', 'brown-noise-generator', 'binaural-beats-synth', 'frequency-sweep-gen'].includes(spec.id)) {
     return (
       <div className="space-y-4">
         <div className="max-w-xs space-y-1.5">
           <label className="td-label block">
-            {spec.id === 'tone-generator' ? 'Frequency (Hz)' : spec.id === 'metronome-bpm' ? 'Tempo (BPM)' : 'Gain (0.02–0.5)'}
+            {spec.id === 'tone-generator' || spec.id === 'frequency-sweep-gen'
+              ? 'Frequency (Hz)'
+              : spec.id === 'metronome-bpm'
+                ? 'Tempo (BPM)'
+                : spec.id === 'binaural-beats-synth'
+                  ? 'Beat Offset (Hz, 1–40)'
+                  : 'Gain (0.02–0.5)'}
           </label>
           <input type="number" step="any" value={input} onChange={(e) => setInput(e.target.value)} className="td-input font-mono text-sm" />
         </div>
@@ -474,7 +597,7 @@ export default function MediaSocialEngineTool({ toolId }: { toolId?: string }) {
     );
   }
 
-  if (['audio-waveform-viewer', 'audio-trimmer-wav', 'audio-reverse-wav', 'audio-gain-wav', 'audio-inspector'].includes(spec.id)) {
+  if (['audio-waveform-viewer', 'audio-trimmer-wav', 'audio-reverse-wav', 'audio-gain-wav', 'audio-normalize-wav', 'audio-fade-wav', 'audio-mono-wav', 'audio-inspector'].includes(spec.id)) {
     return (
       <div className="space-y-4">
         <FileDropZone accept="audio/*" onFiles={(f) => void handleAudioFile(f)} />

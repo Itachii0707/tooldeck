@@ -96,6 +96,36 @@ export default function ImageEngineTool({ toolId }: { toolId?: string }) {
       grad.addColorStop(1, genColor2);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
+    } else if (spec.op.mode === 'mesh') {
+      ctx.fillStyle = genColor1;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const blobs = [
+        { x: 0.2, y: 0.25, r: 0.55, c: genColor2 },
+        { x: 0.8, y: 0.3, r: 0.5, c: '#3b82f6' },
+        { x: 0.55, y: 0.85, r: 0.6, c: '#06b6d4' },
+      ];
+      for (const b of blobs) {
+        const rg = ctx.createRadialGradient(
+          canvas.width * b.x, canvas.height * b.y, 0,
+          canvas.width * b.x, canvas.height * b.y, Math.max(canvas.width, canvas.height) * b.r,
+        );
+        rg.addColorStop(0, b.c);
+        rg.addColorStop(1, 'transparent');
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+    } else if (spec.op.mode === 'grain') {
+      ctx.fillStyle = genColor1;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const n = (Math.random() - 0.5) * 44;
+        d[i] = Math.max(0, Math.min(255, d[i] + n));
+        d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n));
+        d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n));
+      }
+      ctx.putImageData(imgData, 0, 0);
     } else {
       ctx.fillStyle = genColor1;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -282,6 +312,42 @@ export default function ImageEngineTool({ toolId }: { toolId?: string }) {
             for (let i = 0; i < d.length; i += 4) {
               if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) d[i + 3] = 0;
             }
+          } else if (op.pixelOp === 'protanopia' || op.pixelOp === 'deuteranopia' || op.pixelOp === 'tritanopia') {
+            const m =
+              op.pixelOp === 'protanopia'
+                ? [0.567, 0.433, 0, 0.558, 0.442, 0, 0, 0.242, 0.758]
+                : op.pixelOp === 'deuteranopia'
+                  ? [0.625, 0.375, 0, 0.7, 0.3, 0, 0, 0.3, 0.7]
+                  : [0.95, 0.05, 0, 0, 0.433, 0.567, 0, 0.475, 0.525];
+            for (let i = 0; i < d.length; i += 4) {
+              const r = d[i], g = d[i + 1], b = d[i + 2];
+              d[i] = Math.min(255, r * m[0] + g * m[1] + b * m[2]);
+              d[i + 1] = Math.min(255, r * m[3] + g * m[4] + b * m[5]);
+              d[i + 2] = Math.min(255, r * m[6] + g * m[7] + b * m[8]);
+            }
+          } else if (op.pixelOp === 'sketch') {
+            applyKernel(d, canvas.width, canvas.height, [-1, -1, -1, -1, 8, -1, -1, -1, -1]);
+            for (let i = 0; i < d.length; i += 4) {
+              const lum = 255 - Math.min(255, d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114);
+              d[i] = d[i + 1] = d[i + 2] = lum;
+            }
+          } else if (op.pixelOp === 'halftone') {
+            const step = Math.max(6, Math.round(Math.min(canvas.width, canvas.height) / 65));
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#09090b';
+            for (let y = 0; y < canvas.height; y += step) {
+              for (let x = 0; x < canvas.width; x += step) {
+                const idx = (y * canvas.width + x) * 4;
+                const lum = (d[idx] * 0.299 + d[idx + 1] * 0.587 + d[idx + 2] * 0.114) / 255;
+                const radius = (1 - lum) * (step * 0.48);
+                if (radius > 0.4) {
+                  ctx.beginPath();
+                  ctx.arc(x + step / 2, y + step / 2, radius, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              }
+            }
           } else if (op.pixelOp === 'pixelate') {
             const block = Math.max(8, Math.round(Math.min(canvas.width, canvas.height) / 30));
             const tiny = document.createElement('canvas');
@@ -302,12 +368,31 @@ export default function ImageEngineTool({ toolId }: { toolId?: string }) {
             ctx.fillRect(0, 0, canvas.width, canvas.height);
           }
 
-          if (op.pixelOp !== 'pixelate' && op.pixelOp !== 'vignette') {
+          if (op.pixelOp !== 'pixelate' && op.pixelOp !== 'vignette' && op.pixelOp !== 'halftone') {
             ctx.putImageData(imgData, 0, 0);
           }
         }
       } else if (op.type === 'transform') {
-        const rot = op.rotate ?? 0;
+        if (op.browserFrame) {
+          const pad = 40;
+          const bar = 36;
+          canvas.width = img.naturalWidth + pad * 2;
+          canvas.height = img.naturalHeight + pad * 2 + bar;
+          ctx.fillStyle = '#2563eb';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = '#09090b';
+          ctx.beginPath();
+          ctx.roundRect(pad, pad, img.naturalWidth, img.naturalHeight + bar, 12);
+          ctx.fill();
+          ['#ef4444', '#f59e0b', '#10b981'].forEach((c, idx) => {
+            ctx.fillStyle = c;
+            ctx.beginPath();
+            ctx.arc(pad + 20 + idx * 18, pad + 18, 5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.drawImage(img, pad, pad + bar);
+        } else {
+          const rot = op.rotate ?? 0;
         const swapDims = rot === 90 || rot === 270;
         const pad = op.borderPx ?? (op.polaroid ? 28 : 0);
         const bottomExtra = op.polaroid ? 64 : pad;
@@ -341,6 +426,7 @@ export default function ImageEngineTool({ toolId }: { toolId?: string }) {
           ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
         }
         ctx.restore();
+        }
       } else if (op.type === 'crop') {
         const targetRatio = op.ratioW / op.ratioH;
         const curRatio = img.naturalWidth / img.naturalHeight;
@@ -413,7 +499,7 @@ export default function ImageEngineTool({ toolId }: { toolId?: string }) {
               <label className="td-label mb-1 block">Color 1</label>
               <input type="color" value={genColor1} onChange={(e) => setGenColor1(e.target.value)} className="h-9 w-full cursor-pointer border border-[var(--edge-strong)] bg-transparent p-1" />
             </div>
-            {spec.op.mode === 'gradient' && (
+            {(spec.op.mode === 'gradient' || spec.op.mode === 'mesh') && (
               <div>
                 <label className="td-label mb-1 block">Color 2</label>
                 <input type="color" value={genColor2} onChange={(e) => setGenColor2(e.target.value)} className="h-9 w-full cursor-pointer border border-[var(--edge-strong)] bg-transparent p-1" />

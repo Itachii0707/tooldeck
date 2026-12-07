@@ -1,13 +1,13 @@
 export type ImageOpKind =
   | { type: 'convert'; from: string; to: 'image/png' | 'image/jpeg' | 'image/webp' | 'image/bmp' | 'image/x-icon'; ext: string }
-  | { type: 'filter'; filter: string; cssFilter?: string; pixelOp?: 'sharpen' | 'emboss' | 'edge' | 'threshold' | 'posterize' | 'solarize' | 'pixelate' | 'vignette' | 'noise' | 'duotone' | 'red' | 'green' | 'blue' | 'chroma' }
-  | { type: 'transform'; rotate?: 90 | 180 | 270; flipX?: boolean; flipY?: boolean; roundRadius?: number; circle?: boolean; borderPx?: number; polaroid?: boolean }
+  | { type: 'filter'; filter: string; cssFilter?: string; pixelOp?: 'sharpen' | 'emboss' | 'edge' | 'threshold' | 'posterize' | 'solarize' | 'pixelate' | 'vignette' | 'noise' | 'duotone' | 'red' | 'green' | 'blue' | 'chroma' | 'protanopia' | 'deuteranopia' | 'tritanopia' | 'halftone' | 'sketch' }
+  | { type: 'transform'; rotate?: 90 | 180 | 270; flipX?: boolean; flipY?: boolean; roundRadius?: number; circle?: boolean; borderPx?: number; polaroid?: boolean; browserFrame?: boolean }
   | { type: 'crop'; ratioW: number; ratioH: number }
   | { type: 'resize'; width: number; height: number; fit?: 'cover' | 'contain' | 'scale'; scalePct?: number }
   | { type: 'watermark' }
   | { type: 'split'; cols: number; rows: number }
   | { type: 'palette' }
-  | { type: 'generator'; mode: 'solid' | 'gradient' | 'placeholder' };
+  | { type: 'generator'; mode: 'solid' | 'gradient' | 'placeholder' | 'mesh' | 'grain' };
 
 export interface ImageToolSpec {
   id: string;
@@ -117,4 +117,12 @@ export const IMAGE_CATALOG: ImageToolSpec[] = [
   { id: 'solid-color-image-generator', title: 'Solid Color PNG Generator', summary: 'Generate custom-sized solid color PNG wallpaper', op: { type: 'generator', mode: 'solid' } },
   { id: 'gradient-wallpaper-generator', title: 'Gradient Wallpaper PNG Maker', summary: 'Render crisp custom gradient PNG backgrounds', op: { type: 'generator', mode: 'gradient' } },
   { id: 'placeholder-image-generator', title: 'Dummy Placeholder Image Maker', summary: 'Generate labeled dimension placeholder PNGs', op: { type: 'generator', mode: 'placeholder' } },
+  { id: 'color-blindness-protanopia', title: 'Protanopia (Red-Blind) Image Sim', summary: 'Preview images under Protanopia color vision deficiency', op: { type: 'filter', filter: 'protanopia', pixelOp: 'protanopia' } },
+  { id: 'color-blindness-deuteranopia', title: 'Deuteranopia (Green-Blind) Sim', summary: 'Preview images under Deuteranopia color vision deficiency', op: { type: 'filter', filter: 'deuteranopia', pixelOp: 'deuteranopia' } },
+  { id: 'color-blindness-tritanopia', title: 'Tritanopia (Blue-Blind) Sim', summary: 'Preview images under Tritanopia color vision deficiency', op: { type: 'filter', filter: 'tritanopia', pixelOp: 'tritanopia' } },
+  { id: 'halftone-dots-image', title: 'Halftone Dot Screen Filter', summary: 'Convert photos into graphic print halftone dots', op: { type: 'filter', filter: 'halftone', pixelOp: 'halftone' } },
+  { id: 'photo-to-sketch', title: 'Pencil Sketch Image Filter', summary: 'Turn photos into high-contrast monochrome ink sketches', op: { type: 'filter', filter: 'sketch', pixelOp: 'sketch' } },
+  { id: 'browser-frame-mockup', title: 'Browser Window Screenshot Frame', summary: 'Wrap screenshots inside a clean studio browser frame', op: { type: 'transform', browserFrame: true } },
+  { id: 'mesh-gradient-png', title: 'Mesh Gradient PNG Wallpaper', summary: 'Generate layered multi-point smooth mesh gradient PNGs', op: { type: 'generator', mode: 'mesh' } },
+  { id: 'noise-texture-png', title: 'Noise / Grain Texture PNG Maker', summary: 'Generate seamless subtle film-grain PNG overlays', op: { type: 'generator', mode: 'grain' } },
 ];

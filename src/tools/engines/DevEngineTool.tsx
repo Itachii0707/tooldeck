@@ -790,6 +790,31 @@ function runDevTransform(id: string, input: string, param: string): string {
         const yInt = (minPx - (slope / 100) * vwMin) / 16;
         return `font-size: clamp(${(minPx / 16).toFixed(3)}rem, ${yInt.toFixed(3)}rem + ${slope.toFixed(3)}vw, ${(maxPx / 16).toFixed(3)}rem);`;
       }
+      case 'neo-brutalism-css': {
+        const col = input.trim() || '#2563eb';
+        return `.card-accent {\n  background: ${col};\n  color: #ffffff;\n  border: 2px solid #09090b;\n  border-radius: 8px;\n  box-shadow: 4px 4px 0 #09090b;\n}`;
+      }
+      case 'neumorphism-css': {
+        const bg = input.trim() || '#f4f4f5';
+        return `.surface-soft {\n  background: ${bg};\n  border-radius: 14px;\n  box-shadow: 8px 8px 18px rgba(0,0,0,0.08), -8px -8px 18px rgba(255,255,255,0.85);\n}`;
+      }
+      case 'css-button-generator': {
+        const bg = input.trim() || '#2563eb';
+        return `.btn-primary {\n  display: inline-flex;\n  align-items: center;\n  padding: 0.625rem 1.25rem;\n  background: ${bg};\n  color: #ffffff;\n  border-radius: 8px;\n  font-weight: 600;\n}\n.btn-primary:focus-visible {\n  outline: 2px solid ${bg};\n  outline-offset: 2px;\n}`;
+      }
+      case 'sql-in-clause-gen': {
+        const vals = input.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+        return `IN (\n  ${vals.map((v) => `'${v.replace(/'/g, "''")}'`).join(',\n  ')}\n)`;
+      }
+      case 'regex-match-extractor': {
+        const re = new RegExp(param || '\\w+', 'g');
+        return (input.match(re) ?? []).join('\n');
+      }
+      case 'git-branch-slugifier': {
+        const prefix = (param || 'feat').replace(/[^a-z0-9-]/gi, '').toLowerCase() || 'feat';
+        const slug = input.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        return `${prefix}/${slug}`;
+      }
       default:
         return input;
     }

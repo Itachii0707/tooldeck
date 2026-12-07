@@ -19,7 +19,7 @@ export const zhCN: LocaleMessages = {
     categories: '工具分类',
     openMenu: '打开导航菜单',
     closeMenu: '关闭导航菜单',
-    searchPlaceholder: '搜索 590+ 款工具…',
+    searchPlaceholder: '搜索 650+ 款工具…',
     searchShortcut: 'Ctrl K',
     localBadge: '100% 本地运行 · 零上传',
     toggleTheme: '切换明暗主题',

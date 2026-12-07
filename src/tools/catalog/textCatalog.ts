@@ -84,4 +84,10 @@ export const TEXT_CATALOG: TextToolSpec[] = [
   { id: 'pig-latin', title: 'Pig Latin Translator', summary: 'Convert English words into Pig Latin', sample: 'Simple fast browser tools' },
   { id: 'title-case-ap', title: 'AP / Editorial Title Case', summary: 'Capitalize headlines following title-case rules', sample: 'the quick guide to local browser tools and privacy' },
   { id: 'sentence-case-formatter', title: 'Sentence Case Formatter', summary: 'Normalize all-caps or messy text to sentence case', sample: 'THIS IS A LOUD SENTENCE. here IS ANOTHER ONE!' },
+  { id: 'whitespace-visualizer', title: 'Whitespace & Tab Visualizer', summary: 'Reveal hidden spaces (·), tabs (→) and line breaks (↵)', sample: 'const a\t=  1;\nconst b = 2;' },
+  { id: 'duplicate-word-finder', title: 'Duplicate Word Frequency Finder', summary: 'Rank the most repeated words across any article', sample: 'Browser tools run fast in browser memory when browser tools stay local.' },
+  { id: 'extract-phone-numbers', title: 'Extract Phone Numbers', summary: 'Extract international & domestic phone numbers from text', sample: 'Call +1 (555) 234-5678 or +44 20 7946 0958 for support.' },
+  { id: 'markdown-link-extractor', title: 'Markdown Link & URL Extractor', summary: 'Extract all [label](url) links cleanly from Markdown', sample: 'Read [Docs](https://example.com/docs) and [API](https://example.com/api).' },
+  { id: 'markdown-toc-generator', title: 'Markdown Table of Contents', summary: 'Generate clickable #anchor TOC links from headings', sample: '# ToolDeck\n## Architecture\n### Security\n## Usage' },
+  { id: 'sentence-counter', title: 'Sentence & Paragraph Profiler', summary: 'Count sentences, paragraphs & average words per sentence', sample: 'ToolDeck runs locally. It never uploads files.\n\nFast and private.' },
 ];

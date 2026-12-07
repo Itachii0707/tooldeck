@@ -462,6 +462,40 @@ function transformText(id: string, input: string, param: string): string {
       return input
         .toLowerCase()
         .replace(/(^\s*[a-z]|[.!?]\s+[a-z])/g, (m) => m.toUpperCase());
+    case 'whitespace-visualizer':
+      return input.replace(/ /g, '·').replace(/\t/g, '→\t').replace(/\n/g, '↵\n');
+    case 'duplicate-word-finder': {
+      const freq = new Map<string, number>();
+      for (const w of input.toLowerCase().match(/[a-z0-9]+/g) ?? []) {
+        freq.set(w, (freq.get(w) ?? 0) + 1);
+      }
+      return Array.from(freq.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 30)
+        .map(([w, c]) => `${w.padEnd(20)} ${c}`)
+        .join('\n');
+    }
+    case 'extract-phone-numbers':
+      return Array.from(new Set(input.match(/(?:\+?\d{1,3}[-.\s]?)?\(?\d{2,4}\)?[-.\s]?\d{3,4}[-.\s]?\d{3,4}/g) ?? [])).join('\n');
+    case 'markdown-link-extractor':
+      return Array.from(input.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)).map((m) => `${m[1]} -> ${m[2]}`).join('\n');
+    case 'markdown-toc-generator':
+      return input
+        .split(/\r?\n/)
+        .map((l) => /^(#{1,4})\s+(.+)$/.exec(l.trim()))
+        .filter((m): m is RegExpExecArray => Boolean(m))
+        .map((m) => {
+          const indent = '  '.repeat(m[1].length - 1);
+          const slug = m[2].toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-');
+          return `${indent}- [${m[2]}](#${slug})`;
+        })
+        .join('\n');
+    case 'sentence-counter': {
+      const sents = input.split(/[.!?]+/).filter((s) => s.trim().length > 0);
+      const paras = input.split(/\n\s*\n/).filter((p) => p.trim().length > 0);
+      const words = input.trim().split(/\s+/).filter(Boolean).length;
+      return `Sentences: ${sents.length}\nParagraphs: ${paras.length}\nWords: ${words}\nAvg words/sentence: ${(words / Math.max(1, sents.length)).toFixed(1)}`;
+    }
     default:
       return input;
   }

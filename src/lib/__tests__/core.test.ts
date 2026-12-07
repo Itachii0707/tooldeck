@@ -157,15 +157,31 @@ describe('color, cron, diff, text, ranges & magic bytes', () => {
     expect(ids('no-such-tool-xyz')).toHaveLength(0);
   });
 
-  it('registers 500+ unique tools across all 12 categories and resolves copy in all 8 locales', () => {
+  it('registers 650+ unique tools across all 12 categories and resolves copy in all 8 locales', () => {
     expect(SUPPORTED_LOCALES).toEqual(['en', 'zh-CN', 'ja', 'ko', 'vi', 'ar', 'es', 'pt']);
     expect(LOCALES.ar.meta.dir).toBe('rtl');
     expect(CATEGORIES).toHaveLength(12);
-    expect(TOOLS.length).toBeGreaterThanOrEqual(500);
+    expect(TOOLS.length).toBeGreaterThanOrEqual(650);
     expect(new Set(TOOLS.map((t) => t.id)).size).toBe(TOOLS.length);
 
     for (const cat of CATEGORIES) {
       expect(TOOLS.filter((t) => t.category === cat.id).length).toBeGreaterThan(0);
+    }
+
+    for (const id of [
+      'invoice-pdf-generator',
+      'totp-authenticator',
+      'ecdsa-keypair-generator',
+      'file-aes-encrypt',
+      'barcode-generator',
+      'mock-data-generator',
+      'statistics-calculator',
+      'html-css-js-playground',
+      'markdown-to-pdf',
+      'binaural-beats-synth',
+      'image-to-ascii-studio',
+    ]) {
+      expect(TOOLS.some((t) => t.id === id)).toBe(true);
     }
 
     for (const code of SUPPORTED_LOCALES) {
