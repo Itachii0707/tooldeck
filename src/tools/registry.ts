@@ -57,6 +57,8 @@ import {
   SmilePlus,
   Stamp,
   Eraser,
+  Presentation,
+  ScanText,
 } from 'lucide-react';
 import type { CategoryId, CategoryMeta, ToolDefinition } from '../types/tool';
 import { UNIT_CATALOG } from './catalog/unitCatalog';
@@ -80,12 +82,16 @@ const ScanHtmlToPdfTool = lazy(() => import('./pdf/ScanHtmlToPdfTool'));
 const BatchImageStudioTool = lazy(() => import('./images/BatchImageStudioTool'));
 const PhotoEditorStudioTool = lazy(() => import('./images/PhotoEditorStudioTool'));
 const GifHtmlImageTool = lazy(() => import('./images/GifHtmlImageTool'));
+const OfficePdfTool = lazy(() => import('./pdf/OfficePdfTool'));
+const PdfProtectTool = lazy(() => import('./pdf/PdfProtectTool'));
+const PdfOcrSummaryTool = lazy(() => import('./pdf/PdfOcrSummaryTool'));
 
 const PRO_SUITE_TOOLS: ToolDefinition[] = [
-  // Flagship PDF Tools (15)
+  // Flagship PDF Tools (24)
   {
     id: 'pdf-compress',
     category: 'pdf',
+    taskGroup: 'optimize',
     icon: Gauge,
     featured: true,
     title: 'Compress PDF',
@@ -97,6 +103,7 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'pdf-organize',
     category: 'pdf',
+    taskGroup: 'organize',
     icon: LayoutGrid,
     featured: true,
     title: 'Organize PDF Pages Visually',
@@ -106,8 +113,33 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
     component: PdfOrganizeTool,
   },
   {
+    id: 'pdf-ocr',
+    category: 'pdf',
+    taskGroup: 'optimize',
+    icon: ScanText,
+    featured: true,
+    title: 'OCR Scanned PDF (10+ Languages)',
+    summary: 'Run local Tesseract WASM OCR on scanned PDFs & export Searchable PDF',
+    keywords: ['ocr', 'scanned pdf', 'extract text', 'searchable pdf', 'tesseract', 'hindi', 'chinese'],
+    accepts: ['.pdf', 'application/pdf', 'image/*'],
+    component: PdfOcrSummaryTool,
+  },
+  {
+    id: 'pdf-protect',
+    category: 'pdf',
+    taskGroup: 'edit',
+    icon: Lock,
+    featured: true,
+    title: 'Protect PDF with Password',
+    summary: 'Encrypt PDFs with RC4 128-bit open password & print/copy permissions locally',
+    keywords: ['protect pdf', 'encrypt pdf', 'password', 'lock pdf', 'security'],
+    accepts: ['.pdf', 'application/pdf'],
+    component: PdfProtectTool,
+  },
+  {
     id: 'pdf-to-jpg',
     category: 'pdf',
+    taskGroup: 'convert',
     icon: Images,
     featured: true,
     title: 'PDF to JPG Converter',
@@ -119,6 +151,7 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'pdf-to-png',
     category: 'pdf',
+    taskGroup: 'convert',
     icon: FileImage,
     title: 'PDF to PNG Converter',
     summary: 'Render crisp lossless PNG screenshots of PDF pages with ZIP batch export',
@@ -127,8 +160,76 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
     component: PdfToImagesTool,
   },
   {
+    id: 'pdf-to-word',
+    category: 'pdf',
+    taskGroup: 'convert',
+    icon: FileText,
+    featured: true,
+    title: 'PDF to Word (.DOCX)',
+    summary: 'Extract PDF paragraphs & pages into a real Word .docx file locally',
+    keywords: ['pdf to word', 'pdf to docx', 'word converter'],
+    accepts: ['.pdf', 'application/pdf'],
+    component: OfficePdfTool,
+  },
+  {
+    id: 'pdf-to-excel',
+    category: 'pdf',
+    taskGroup: 'convert',
+    icon: FileSpreadsheet,
+    title: 'PDF to Excel (.XLSX)',
+    summary: 'Detect PDF XY columns & export multi-sheet Excel .xlsx workbooks locally',
+    keywords: ['pdf to excel', 'pdf to xlsx', 'spreadsheet', 'tables'],
+    accepts: ['.pdf', 'application/pdf'],
+    component: OfficePdfTool,
+  },
+  {
+    id: 'pdf-to-powerpoint',
+    category: 'pdf',
+    taskGroup: 'convert',
+    icon: Presentation,
+    title: 'PDF to PowerPoint (.PPTX)',
+    summary: 'Turn every PDF page into a crisp slide inside a valid .pptx deck',
+    keywords: ['pdf to ppt', 'pdf to pptx', 'powerpoint', 'slides'],
+    accepts: ['.pdf', 'application/pdf'],
+    component: OfficePdfTool,
+  },
+  {
+    id: 'word-to-pdf',
+    category: 'pdf',
+    taskGroup: 'convert',
+    icon: FileText,
+    title: 'Word (.DOCX) to PDF',
+    summary: 'Parse local .docx headings, text & tables cleanly into paginated A4 PDF',
+    keywords: ['word to pdf', 'docx to pdf', 'document converter'],
+    accepts: ['.docx'],
+    component: OfficePdfTool,
+  },
+  {
+    id: 'excel-to-pdf',
+    category: 'pdf',
+    taskGroup: 'convert',
+    icon: FileSpreadsheet,
+    title: 'Excel (.XLSX) to PDF',
+    summary: 'Render Excel worksheets & cell grids into landscape A4 PDF locally',
+    keywords: ['excel to pdf', 'xlsx to pdf', 'spreadsheet to pdf'],
+    accepts: ['.xlsx'],
+    component: OfficePdfTool,
+  },
+  {
+    id: 'powerpoint-to-pdf',
+    category: 'pdf',
+    taskGroup: 'convert',
+    icon: Presentation,
+    title: 'PowerPoint (.PPTX) to PDF',
+    summary: 'Convert local .pptx slide decks into clean 16:9 widescreen PDFs',
+    keywords: ['ppt to pdf', 'pptx to pdf', 'powerpoint to pdf', 'slides'],
+    accepts: ['.pptx'],
+    component: OfficePdfTool,
+  },
+  {
     id: 'pdf-edit',
     category: 'pdf',
+    taskGroup: 'edit',
     icon: PenTool,
     featured: true,
     title: 'Edit & Annotate PDF',
@@ -140,6 +241,7 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'pdf-sign',
     category: 'pdf',
+    taskGroup: 'edit',
     icon: ShieldCheck,
     featured: true,
     title: 'Sign PDF Document',
@@ -151,6 +253,7 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'pdf-redact',
     category: 'pdf',
+    taskGroup: 'edit',
     icon: ShieldAlert,
     title: 'Redact Sensitive PDF Data',
     summary: 'Blackout text or auto-detect emails/phones & permanently flatten pages',
@@ -161,6 +264,7 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'pdf-compare',
     category: 'pdf',
+    taskGroup: 'edit',
     icon: GitCompareArrows,
     title: 'Compare PDF Files',
     summary: 'Side-by-side page visual pixel-diff heatmap + extracted text diff',
@@ -169,8 +273,20 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
     component: PdfCompareTool,
   },
   {
+    id: 'pdf-ai-summary',
+    category: 'pdf',
+    taskGroup: 'optimize',
+    icon: Sparkles,
+    title: 'PDF Summarizer & On-Device Translator',
+    summary: 'Extract key takeaway bullets, keywords & translate using local browser AI',
+    keywords: ['summarize pdf', 'ai summary', 'translate pdf', 'keywords', 'tldr'],
+    accepts: ['.pdf', 'application/pdf'],
+    component: PdfOcrSummaryTool,
+  },
+  {
     id: 'pdf-to-markdown',
     category: 'pdf',
+    taskGroup: 'convert',
     icon: FileText,
     title: 'PDF to Markdown Extractor',
     summary: 'Extract headings, bullet lists, and body prose from PDFs into Markdown',
@@ -181,6 +297,7 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'pdf-to-csv',
     category: 'pdf',
+    taskGroup: 'convert',
     icon: Table2,
     title: 'PDF Table to CSV / Excel',
     summary: 'Group aligned PDF text columns & rows into downloadable Excel-ready .csv',
@@ -191,7 +308,8 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'pdf-unlock',
     category: 'pdf',
-    icon: Lock,
+    taskGroup: 'edit',
+    icon: KeyRound,
     title: 'Unlock Password PDF',
     summary: 'Open password-protected PDFs with your known password & save unrestricted copy',
     keywords: ['unlock pdf', 'remove password', 'decrypt pdf'],
@@ -201,6 +319,7 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'pdf-repair',
     category: 'pdf',
+    taskGroup: 'optimize',
     icon: Wrench,
     title: 'Repair & Recover PDF',
     summary: 'Rebuild broken XRef tables or recover pages from malformed PDF files',
@@ -211,6 +330,7 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'pdf-to-pdfa',
     category: 'pdf',
+    taskGroup: 'optimize',
     icon: Archive,
     title: 'PDF to PDF/A Archival Packaging',
     summary: 'Attach PDF/A-1b XMP compliance metadata and clean archival document structure',
@@ -221,6 +341,7 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'scan-to-pdf',
     category: 'pdf',
+    taskGroup: 'convert',
     icon: Camera,
     title: 'Scan Document / Camera to PDF',
     summary: 'Capture camera scans or receipts with contrast filters into multi-page PDF',
@@ -231,6 +352,7 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'html-to-pdf',
     category: 'pdf',
+    taskGroup: 'convert',
     icon: FileCode,
     title: 'HTML / Webpage Snippet to PDF',
     summary: 'Live HTML + CSS preview with direct A4 PDF download & vector print export',
@@ -242,6 +364,7 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'image-compressor',
     category: 'images',
+    taskGroup: 'optimize',
     icon: Gauge,
     featured: true,
     title: 'Batch Image Compressor',
@@ -253,6 +376,7 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'batch-image-resize',
     category: 'images',
+    taskGroup: 'organize',
     icon: LayoutGrid,
     featured: true,
     title: 'Bulk Image Resizer (%)',
@@ -264,6 +388,7 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'batch-image-rotate',
     category: 'images',
+    taskGroup: 'organize',
     icon: RotateCw,
     title: 'Batch Image Rotator',
     summary: 'Rotate multiple landscape/portrait images by 90°, 180°, or 270° in one click',
@@ -274,6 +399,7 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'image-upscale-hd',
     category: 'images',
+    taskGroup: 'optimize',
     icon: Sparkles,
     title: 'HD Detail Image Upscaler',
     summary: 'Upscale images 2×–4× with edge-crisp unsharp sharpening & split compare slider',
@@ -284,6 +410,7 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'photo-editor',
     category: 'images',
+    taskGroup: 'edit',
     icon: Wand2,
     featured: true,
     title: 'Interactive Photo Editor Studio',
@@ -295,6 +422,7 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'smart-background-remover',
     category: 'images',
+    taskGroup: 'optimize',
     icon: Eraser,
     featured: true,
     title: 'Smart Background Remover',
@@ -306,6 +434,7 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'blur-face-censor',
     category: 'images',
+    taskGroup: 'edit',
     icon: ScanFace,
     title: 'Blur Face & Privacy Censor',
     summary: 'Drag Gaussian blur or mosaic censor boxes (+ browser FaceDetector assist)',
@@ -316,6 +445,7 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'meme-generator',
     category: 'images',
+    taskGroup: 'edit',
     icon: SmilePlus,
     title: 'Meme Generator Studio',
     summary: 'Upload photos or use built-in layouts with classic bold Impact captions',
@@ -326,6 +456,7 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'image-watermark-studio',
     category: 'images',
+    taskGroup: 'edit',
     icon: Stamp,
     title: 'Logo & Text Image Watermark',
     summary: 'Stamp text or transparent PNG logos tiled, centered, or cornered onto photos',
@@ -336,6 +467,7 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'images-to-gif',
     category: 'images',
+    taskGroup: 'convert',
     icon: Film,
     title: 'Animated GIF Maker',
     summary: 'Combine PNG/JPG frames with custom FPS into a looping animated .gif locally',
@@ -346,6 +478,7 @@ const PRO_SUITE_TOOLS: ToolDefinition[] = [
   {
     id: 'html-to-image',
     category: 'images',
+    taskGroup: 'convert',
     icon: Code2,
     title: 'HTML / CSS to Image (PNG/JPG)',
     summary: 'Render custom HTML & CSS blocks into crisp 2× PNG or JPG graphics locally',
@@ -400,6 +533,7 @@ const CORE_TOOLS: ToolDefinition[] = [
   {
     id: 'image-converter',
     category: 'images',
+    taskGroup: 'convert',
     icon: Image,
     featured: true,
     keywords: ['png', 'jpg', 'jpeg', 'webp', 'compress', 'convert', '图片压缩', '格式转换'],
@@ -408,6 +542,7 @@ const CORE_TOOLS: ToolDefinition[] = [
   {
     id: 'image-crop-resize',
     category: 'images',
+    taskGroup: 'organize',
     icon: Crop,
     keywords: ['resize', 'crop', 'rotate', 'flip', 'aspect', '缩放', '裁剪', '旋转'],
     component: lazy(() => import('./images/ImageCropResizeTool')),
@@ -415,6 +550,7 @@ const CORE_TOOLS: ToolDefinition[] = [
   {
     id: 'image-base64',
     category: 'images',
+    taskGroup: 'convert',
     icon: FileImage,
     keywords: ['base64', 'data url', 'css', 'img', '图片转base64'],
     component: lazy(() => import('./images/ImageBase64Tool')),
@@ -422,6 +558,7 @@ const CORE_TOOLS: ToolDefinition[] = [
   {
     id: 'svg-to-png',
     category: 'images',
+    taskGroup: 'convert',
     icon: FileCode2,
     keywords: ['svg', 'png', 'rasterize', 'vector', '矢量转png'],
     component: lazy(() => import('./images/SvgToPngTool')),
@@ -429,6 +566,7 @@ const CORE_TOOLS: ToolDefinition[] = [
   {
     id: 'exif-stripper',
     category: 'images',
+    taskGroup: 'optimize',
     icon: ShieldAlert,
     featured: true,
     keywords: ['exif', 'metadata', 'privacy', 'gps', 'strip', 'clean', 'photo', '去除exif', '隐私'],
@@ -439,6 +577,7 @@ const CORE_TOOLS: ToolDefinition[] = [
   {
     id: 'pdf-merge',
     category: 'pdf',
+    taskGroup: 'organize',
     icon: Files,
     featured: true,
     keywords: ['pdf', 'merge', 'combine', 'join', '合并pdf'],
@@ -447,6 +586,7 @@ const CORE_TOOLS: ToolDefinition[] = [
   {
     id: 'pdf-split',
     category: 'pdf',
+    taskGroup: 'organize',
     icon: Scissors,
     keywords: ['pdf', 'split', 'extract', 'pages', '拆分', '提取页面'],
     component: lazy(() => import('./pdf/PdfSplitTool')),
@@ -454,6 +594,7 @@ const CORE_TOOLS: ToolDefinition[] = [
   {
     id: 'pdf-rotate',
     category: 'pdf',
+    taskGroup: 'edit',
     icon: RotateCw,
     keywords: ['pdf', 'rotate', 'orientation', '旋转'],
     component: lazy(() => import('./pdf/PdfRotateTool')),
@@ -461,6 +602,7 @@ const CORE_TOOLS: ToolDefinition[] = [
   {
     id: 'images-to-pdf',
     category: 'pdf',
+    taskGroup: 'convert',
     icon: Images,
     keywords: ['pdf', 'jpg', 'png', 'images to pdf', '图片转pdf'],
     component: lazy(() => import('./pdf/ImagesToPdfTool')),
@@ -696,6 +838,8 @@ function buildCatalogTools(): ToolDefinition[] {
   const fromImages: ToolDefinition[] = IMAGE_CATALOG.map((item) => ({
     id: item.id,
     category: 'images',
+    presetVariant: item.op.type !== 'palette' && item.op.type !== 'split',
+    taskGroup: item.op.type === 'convert' ? 'convert' : item.op.type === 'resize' || item.op.type === 'crop' ? 'organize' : 'edit',
     icon: Image,
     title: item.title,
     summary: item.summary,
@@ -704,9 +848,27 @@ function buildCatalogTools(): ToolDefinition[] {
     component: ImageEngineTool,
   }));
 
+  const pdfPresetIds = new Set([
+    'pdf-extract-odd',
+    'pdf-extract-even',
+    'pdf-duplicate-pages',
+    'pdf-blank-page-insert',
+    'pdf-resize-a4',
+    'pdf-resave-clean',
+  ]);
+
   const fromPdf: ToolDefinition[] = PDF_CATALOG.map((item) => ({
     id: item.id,
     category: 'pdf',
+    presetVariant: pdfPresetIds.has(item.id),
+    taskGroup:
+      item.mode === 'watermark' || item.mode === 'page-numbers' || item.mode === 'bates' || item.mode === 'header-footer' || item.mode === 'metadata-edit'
+        ? 'edit'
+        : item.mode === 'text-to-pdf' || item.mode === 'markdown-to-pdf'
+          ? 'convert'
+          : item.mode === 'clean-resave' || item.mode === 'metadata-view' || item.mode === 'page-sizes'
+            ? 'optimize'
+            : 'organize',
     icon: FileText,
     title: item.title,
     summary: item.summary,

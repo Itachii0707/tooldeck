@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
 import { Download } from 'lucide-react';
 import { FileDropZone } from '../../components/FileDropZone';
+import { usePendingPayload } from '../../hooks/usePendingPayload';
 import { useI18n } from '../../i18n';
 import { downloadBlob, formatBytes, parsePageRanges } from '../../lib/format';
+import { closePdfDocument, openPdfDocument, renderPdfPageToBlob, type PdfDocumentProxy } from '../../lib/pdf-client';
 import { PDF_CATALOG } from '../catalog/pdfCatalog';
 
 function toWinAnsiSafe(text: string): string {
@@ -34,6 +36,7 @@ function wrapTextLines(text: string, maxChars: number): string[] {
 
 export default function PdfEngineTool({ toolId }: { toolId?: string }) {
   const { t, pick } = useI18n();
+  const { consumeFileForTool } = usePendingPayload();
   const spec = useMemo(
     () => PDF_CATALOG.find((item) => item.id === toolId) ?? PDF_CATALOG[0],
     [toolId],
@@ -42,6 +45,7 @@ export default function PdfEngineTool({ toolId }: { toolId?: string }) {
   const isTextBuilder = spec.mode === 'text-to-pdf' || spec.mode === 'markdown-to-pdf';
 
   const [file, setFile] = useState<File | null>(null);
+  const [thumbUrl, setThumbUrl] = useState('');
   const [pageCount, setPageCount] = useState(0);
   const [infoLines, setInfoLines] = useState<Array<{ label: string; value: string }>>([]);
   const [title, setTitle] = useState('');
@@ -65,8 +69,12 @@ export default function PdfEngineTool({ toolId }: { toolId?: string }) {
     const f = files[0];
     if (!f) return;
     setError('');
+    if (thumbUrl) URL.revokeObjectURL(thumbUrl);
+    setThumbUrl('');
+    let pdfProxy: PdfDocumentProxy | null = null;
     try {
-      const doc = await PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true });
+      const buf = await f.arrayBuffer();
+      const doc = await PDFDocument.load(buf, { ignoreEncryption: true });
       const count = doc.getPageCount();
       setFile(f);
       setPageCount(count);
@@ -80,6 +88,15 @@ export default function PdfEngineTool({ toolId }: { toolId?: string }) {
             ? '1, 1'
             : '1',
       );
+      try {
+        pdfProxy = await openPdfDocument(buf);
+        const { blob } = await renderPdfPageToBlob(pdfProxy, 1, 0.65, 'image/jpeg', 0.8);
+        setThumbUrl(URL.createObjectURL(blob));
+      } catch {
+        // Ignore preview failures for partially malformed PDFs
+      } finally {
+        await closePdfDocument(pdfProxy);
+      }
 
       if (spec.mode === 'page-sizes') {
         const rows = doc.getPages().map((p, idx) => {
@@ -104,6 +121,12 @@ export default function PdfEngineTool({ toolId }: { toolId?: string }) {
       setError(pick('无法读取该 PDF 文件', 'Unable to parse PDF file'));
     }
   };
+
+  useEffect(() => {
+    const f = consumeFileForTool(spec.id);
+    if (f) void loadPdf([f]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spec.id]);
 
   const buildTextPdf = async () => {
     setBusy(true);
@@ -382,6 +405,43 @@ export default function PdfEngineTool({ toolId }: { toolId?: string }) {
 
       {file && (
         <div className="space-y-4">
+          {thumbUrl && (
+            <div className="flex flex-wrap items-center gap-4 rounded-xl border border-[var(--edge)] bg-[var(--surface-2)] p-3.5">
+              <div className="relative h-36 w-28 shrink-0 overflow-hidden rounded border border-[var(--edge-strong)] bg-white shadow-sm">
+                <img src={thumbUrl} alt="Page 1 preview" className="h-full w-full object-contain" />
+                {spec.mode === 'watermark' && (
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <span className="-rotate-35 font-mono text-[10px] font-bold text-zinc-700/60">
+                      {watermark || 'CONFIDENTIAL'}
+                    </span>
+                  </div>
+                )}
+                {spec.mode === 'page-numbers' && (
+                  <div className="pointer-events-none absolute right-0 bottom-1 left-0 text-center font-mono text-[8px] font-bold text-zinc-700">
+                    Page 1 of {pageCount}
+                  </div>
+                )}
+                {spec.mode === 'header-footer' && (
+                  <>
+                    <div className="pointer-events-none absolute top-1 right-1 left-1 truncate text-[7px] text-zinc-600">{headerText}</div>
+                    <div className="pointer-events-none absolute right-1 bottom-1 left-1 truncate text-[7px] text-zinc-600">{footerText}</div>
+                  </>
+                )}
+                {spec.mode === 'crop-margins' && marginPt > 0 && (
+                  <div
+                    className="pointer-events-none absolute border border-dashed border-[var(--danger)]"
+                    style={{ inset: `${Math.min(30, marginPt / 3)}px` }}
+                  />
+                )}
+              </div>
+              <div className="text-xs text-[var(--muted)]">
+                <div className="font-semibold text-[var(--ink)]">{file.name}</div>
+                <div className="mt-0.5 font-mono">{pageCount} pages · {formatBytes(file.size)}</div>
+                <div className="mt-1">{pick('首页实时预览参考图（含水印/页码/裁剪边距示意）', 'Live Page 1 preview reference before export.')}</div>
+              </div>
+            </div>
+          )}
+
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {infoLines.map((row) => (
               <div key={row.label} className="rounded-lg border border-[var(--edge)] bg-[var(--paper-2)] p-3">

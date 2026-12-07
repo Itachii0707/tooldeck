@@ -8,7 +8,29 @@ export function formatBytes(bytes: number, decimals = 2): string {
   return `${val.toFixed(i === 0 ? 0 : decimals)} ${sizes[i]}`;
 }
 
+export interface GeneratedOutputEvent {
+  blob: Blob;
+  filename: string;
+}
+
+type OutputListener = (event: GeneratedOutputEvent) => void;
+const outputListeners = new Set<OutputListener>();
+
+export function subscribeGeneratedOutput(listener: OutputListener): () => void {
+  outputListeners.add(listener);
+  return () => {
+    outputListeners.delete(listener);
+  };
+}
+
 export function downloadBlob(blob: Blob, filename: string): void {
+  for (const listener of outputListeners) {
+    try {
+      listener({ blob, filename });
+    } catch {
+      // Ignore listener errors during download
+    }
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

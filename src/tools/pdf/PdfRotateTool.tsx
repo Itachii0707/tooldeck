@@ -1,30 +1,49 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PDFDocument, degrees } from 'pdf-lib';
 import { Download } from 'lucide-react';
 import { FileDropZone } from '../../components/FileDropZone';
+import { usePendingPayload } from '../../hooks/usePendingPayload';
 import { downloadBlob, parsePageRanges } from '../../lib/format';
+import { closePdfDocument, openPdfDocument, renderPdfPageToBlob, type PdfDocumentProxy } from '../../lib/pdf-client';
 import { useI18n } from '../../i18n';
 
 export default function PdfRotateTool() {
   const { t, pick } = useI18n();
+  const { consumeFileForTool } = usePendingPayload();
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState(0);
   const [angle, setAngle] = useState<90 | 180 | 270>(90);
   const [rangeExpr, setRangeExpr] = useState('');
+  const [thumbUrl, setThumbUrl] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    const f = consumeFileForTool('pdf-rotate');
+    if (f) void handleFile([f]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleFile = async (files: File[]) => {
     const f = files[0];
     if (!f) return;
     setError('');
+    if (thumbUrl) URL.revokeObjectURL(thumbUrl);
+    setThumbUrl('');
+    let pdfProxy: PdfDocumentProxy | null = null;
     try {
-      const doc = await PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: true });
+      const buf = await f.arrayBuffer();
+      const doc = await PDFDocument.load(buf, { ignoreEncryption: true });
       setFile(f);
       setPageCount(doc.getPageCount());
       setRangeExpr('');
+      pdfProxy = await openPdfDocument(buf);
+      const { blob } = await renderPdfPageToBlob(pdfProxy, 1, 0.55, 'image/jpeg', 0.8);
+      setThumbUrl(URL.createObjectURL(blob));
     } catch {
       setError(pick('无法读取该 PDF', 'Unable to read PDF'));
+    } finally {
+      await closePdfDocument(pdfProxy);
     }
   };
 
@@ -86,6 +105,20 @@ export default function PdfRotateTool() {
               />
             </div>
           </div>
+
+          {thumbUrl && (
+            <div className="flex items-center gap-4 rounded-lg border border-[var(--edge)] bg-[var(--surface-2)] p-3">
+              <img
+                src={thumbUrl}
+                alt="Rotation preview"
+                style={{ transform: `rotate(${angle}deg)` }}
+                className="h-28 w-28 rounded border border-[var(--edge)] bg-white object-contain transition-transform duration-200"
+              />
+              <div className="text-xs text-[var(--muted)]">
+                {pick(`实时预览：顺时针旋转 ${angle}° 效果（第 1 页）`, `Live preview: Page 1 rotated ${angle}° clockwise before saving.`)}
+              </div>
+            </div>
+          )}
 
           {error && <div className="text-xs font-bold text-[var(--danger)]">{error}</div>}
 

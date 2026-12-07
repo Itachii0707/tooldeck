@@ -21,11 +21,17 @@ export interface CategoryMeta {
   icon: LucideIcon;
 }
 
+export type TaskGroup = 'organize' | 'optimize' | 'convert' | 'edit';
+
 export interface ToolDefinition {
   id: string;
   category: CategoryId;
   icon: LucideIcon;
   featured?: boolean;
+  /** Hides redundant micro-preset cards in clean default browse while preserving search & URLs */
+  presetVariant?: boolean;
+  /** Mental-model task group used in Operate category views (Organize / Optimize / Convert / Edit) */
+  taskGroup?: TaskGroup;
   /** Default English title/summary/description for extended catalog tools */
   title?: string;
   summary?: string;

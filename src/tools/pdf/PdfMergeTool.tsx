@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PDFDocument } from 'pdf-lib';
 import { ArrowDown, ArrowUp, Download, Trash2 } from 'lucide-react';
 import { FileDropZone } from '../../components/FileDropZone';
+import { usePendingPayload } from '../../hooks/usePendingPayload';
 import { downloadBlob, formatBytes } from '../../lib/format';
 import { useI18n } from '../../i18n';
 
@@ -13,9 +14,16 @@ interface PdfItem {
 
 export default function PdfMergeTool() {
   const { t, pick } = useI18n();
+  const { consumeFileForTool } = usePendingPayload();
   const [items, setItems] = useState<PdfItem[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    const f = consumeFileForTool('pdf-merge');
+    if (f) void addFiles([f]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const addFiles = async (files: File[]) => {
     setError('');

@@ -3,7 +3,7 @@ import { Download, ShieldCheck } from 'lucide-react';
 import { FileDropZone } from '../../components/FileDropZone';
 import { usePendingPayload } from '../../hooks/usePendingPayload';
 import { useI18n } from '../../i18n';
-import { formatBytes } from '../../lib/format';
+import { downloadBlob, formatBytes } from '../../lib/format';
 
 interface InspectedImage {
   name: string;
@@ -12,6 +12,7 @@ interface InspectedImage {
   width: number;
   height: number;
   hasExifMarker: boolean;
+  cleanBlob: Blob;
   cleanUrl: string;
   cleanBytes: number;
   cleanName: string;
@@ -85,6 +86,7 @@ export default function ExifStripperTool() {
             width: img.naturalWidth,
             height: img.naturalHeight,
             hasExifMarker,
+            cleanBlob: blob,
             cleanUrl: URL.createObjectURL(blob),
             cleanBytes: blob.size,
             cleanName: `${base}-clean.${ext}`,
@@ -200,10 +202,14 @@ export default function ExifStripperTool() {
             </div>
 
             <div>
-              <a href={item.cleanUrl} download={item.cleanName} className="td-btn td-btn-primary">
+              <button
+                type="button"
+                onClick={() => downloadBlob(item.cleanBlob, item.cleanName)}
+                className="td-btn td-btn-primary"
+              >
                 <Download className="size-4" />
                 <span>{t.common.download} {item.cleanName}</span>
-              </a>
+              </button>
             </div>
           </div>
         </div>

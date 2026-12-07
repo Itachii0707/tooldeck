@@ -13,8 +13,46 @@ export function detectDroppedFile(file: File): DropMatch {
     return {
       kind: 'file',
       detectedLabel: 'PDF Document',
-      detail: `${file.name} · Split, compress, organize pages, convert to JPG, sign, redact, or merge locally`,
-      toolIds: ['pdf-split', 'pdf-compress', 'pdf-organize', 'pdf-to-jpg', 'pdf-sign', 'pdf-merge', 'file-inspector'],
+      detail: `${file.name} · Split, compress, organize, OCR, protect, convert to Office/JPG, or sign locally`,
+      toolIds: [
+        'pdf-split',
+        'pdf-compress',
+        'pdf-organize',
+        'pdf-to-jpg',
+        'pdf-ocr',
+        'pdf-protect',
+        'pdf-to-word',
+        'pdf-sign',
+        'pdf-merge',
+        'file-inspector',
+      ],
+    };
+  }
+
+  if (name.endsWith('.docx')) {
+    return {
+      kind: 'file',
+      detectedLabel: 'Word Document (.DOCX)',
+      detail: `${file.name} · Convert Word DOCX to clean paginated PDF locally`,
+      toolIds: ['word-to-pdf', 'file-inspector', 'zip-studio'],
+    };
+  }
+
+  if (name.endsWith('.xlsx')) {
+    return {
+      kind: 'file',
+      detectedLabel: 'Excel Workbook (.XLSX)',
+      detail: `${file.name} · Convert spreadsheet tables to landscape PDF locally`,
+      toolIds: ['excel-to-pdf', 'file-inspector', 'zip-studio'],
+    };
+  }
+
+  if (name.endsWith('.pptx')) {
+    return {
+      kind: 'file',
+      detectedLabel: 'PowerPoint Deck (.PPTX)',
+      detail: `${file.name} · Convert presentation slides into crisp widescreen PDF locally`,
+      toolIds: ['powerpoint-to-pdf', 'file-inspector', 'zip-studio'],
     };
   }
 

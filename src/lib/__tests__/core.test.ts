@@ -22,7 +22,16 @@ import { formatSql, minifySql } from '../sql-format';
 import { optimizeSvg, svgToReactJsx } from '../svg-optimize';
 import { analyzeText, computeLineDiff, markdownToHtml } from '../text-diff';
 import { LOCALES, SUPPORTED_LOCALES, getToolCopy } from '../../i18n';
+import { encryptPDF } from '@pdfsmaller/pdf-encrypt-lite';
 import { encodeAnimatedGif } from '../gif-encoder';
+import {
+  buildDocxBlob,
+  buildPptxBlob,
+  buildXlsxBlob,
+  compileBlocksToPdf,
+  compileSheetsToPdf,
+  summarizeTextOffline,
+} from '../office-codec';
 import { CATEGORIES, TOOLS } from '../../tools/registry';
 
 describe('codecs', () => {
@@ -194,9 +203,21 @@ describe('color, cron, diff, text, ranges & magic bytes', () => {
       'blur-face-censor',
       'meme-generator',
       'images-to-gif',
+      'word-to-pdf',
+      'excel-to-pdf',
+      'powerpoint-to-pdf',
+      'pdf-to-word',
+      'pdf-to-excel',
+      'pdf-to-powerpoint',
+      'pdf-protect',
+      'pdf-ocr',
+      'pdf-ai-summary',
     ]) {
       expect(TOOLS.some((t) => t.id === id)).toBe(true);
     }
+
+    const docxFile = new File(['PK'], 'draft.docx');
+    expect(detectDroppedFile(docxFile).toolIds[0]).toBe('word-to-pdf');
 
     const gif = encodeAnimatedGif(
       [
@@ -226,6 +247,38 @@ describe('color, cron, diff, text, ranges & magic bytes', () => {
 
     expect(filterTools(TOOLS, 'compound interest').map((t) => t.id)).toContain('compound-interest');
     expect(filterTools(TOOLS, 'png to jpg').map((t) => t.id)).toContain('png-to-jpg');
+  });
+
+  it('compiles PDFs, OOXML archives, offline summaries, and RC4 encrypted PDFs', async () => {
+    const blocksPdf = await compileBlocksToPdf([
+      { kind: 'h1', text: 'Quarterly Review' },
+      { kind: 'p', text: 'Local client-side PDF generation via OOXML.' },
+    ]);
+    expect(String.fromCharCode(...blocksPdf.slice(0, 5))).toBe('%PDF-');
+
+    const sheetsPdf = await compileSheetsToPdf([
+      { name: 'Summary', rows: [['Metric', 'Value'], ['Tools', '691']] },
+    ]);
+    expect(String.fromCharCode(...sheetsPdf.slice(0, 5))).toBe('%PDF-');
+
+    const encrypted = await encryptPDF(blocksPdf, 'secret123', { allowPrinting: true });
+    const encHeader = String.fromCharCode(...encrypted.slice(0, 5));
+    expect(encHeader).toBe('%PDF-');
+    expect(new TextDecoder('latin1').decode(encrypted)).toContain('/Encrypt');
+
+    const docxBlob = await buildDocxBlob([{ page: 1, paragraphs: ['Hello Word OOXML'] }]);
+    expect(docxBlob.size).toBeGreaterThan(200);
+    const xlsxBlob = await buildXlsxBlob([{ name: 'Sheet1', rows: [['A', 'B'], ['1', '2']] }]);
+    expect(xlsxBlob.size).toBeGreaterThan(200);
+    const pptxBlob = await buildPptxBlob([{ jpgBytes: new Uint8Array([0xff, 0xd8, 0xff]), width: 800, height: 600 }]);
+    expect(pptxBlob.size).toBeGreaterThan(200);
+
+    const summary = summarizeTextOffline(
+      'ToolDeck runs everything locally in the browser. Zero server uploads keep user documents completely private. Users can merge, compress, sign, and encrypt PDF files directly on device.',
+      2,
+    );
+    expect(summary.summary).toHaveLength(2);
+    expect(summary.topKeywords.length).toBeGreaterThan(2);
   });
 
   it('parses cron expressions and computes upcoming runs', () => {

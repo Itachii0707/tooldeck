@@ -47,11 +47,12 @@ export function HomeView({
   const { locale, t, pick } = useI18n();
   const [query, setQuery] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [showAllPresets, setShowAllPresets] = useState(false);
   const [visibleLimit, setVisibleLimit] = useState(48);
 
   useEffect(() => {
     setVisibleLimit(48);
-  }, [mode, selectedCategory, query]);
+  }, [mode, selectedCategory, query, showAllPresets]);
 
   const categoryCounts = useMemo(() => {
     const counts = new Map<CategoryId, number>();
@@ -77,10 +78,22 @@ export function HomeView({
       base = TOOLS;
     }
 
-    if (!query.trim()) return base;
-    const matchedIds = new Set(filterTools(base, query).map((item) => item.id));
-    return base.filter((tool) => matchedIds.has(tool.id));
-  }, [mode, favorites, recent, selectedCategory, query]);
+    if (query.trim()) {
+      const matchedIds = new Set(filterTools(base, query).map((item) => item.id));
+      return base.filter((tool) => matchedIds.has(tool.id));
+    }
+
+    if (mode !== 'favorites' && mode !== 'recent' && !showAllPresets) {
+      return base.filter((tool) => !tool.presetVariant);
+    }
+    return base;
+  }, [mode, favorites, recent, selectedCategory, query, showAllPresets]);
+
+  const hiddenPresetCount = useMemo(() => {
+    if (query.trim() || mode === 'favorites' || mode === 'recent') return 0;
+    const base = selectedCategory ? TOOLS.filter((t) => t.category === selectedCategory) : TOOLS;
+    return base.filter((t) => t.presetVariant).length;
+  }, [selectedCategory, query, mode]);
 
   const displayedTools = useMemo(
     () => visibleTools.slice(0, visibleLimit),
@@ -459,6 +472,21 @@ export function HomeView({
                 <List className="size-3.5" aria-hidden="true" />
               </button>
             </div>
+
+            {hiddenPresetCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowAllPresets((prev) => !prev)}
+                className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 font-mono text-[11px] font-semibold transition-colors ${
+                  showAllPresets
+                    ? 'border-[var(--brand)] bg-[var(--brand)] text-white'
+                    : 'border-[var(--edge)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--edge-strong)] hover:text-[var(--ink)]'
+                }`}
+                title={pick('显示或隐藏单项快捷预设卡片（Ctrl+K 搜索始终包含全部工具）', 'Toggle granular preset cards (all presets always remain searchable via Ctrl+K)')}
+              >
+                <span>{showAllPresets ? pick('仅核心工作室', 'Core Studios') : `+${hiddenPresetCount} Presets`}</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -487,6 +515,88 @@ export function HomeView({
                 {t.home.allCategoryFilter}
               </button>
             )}
+          </div>
+        ) : viewMode === 'grid' && !query.trim() && (selectedCategory === 'pdf' || selectedCategory === 'images') ? (
+          <div className="space-y-8">
+            {(
+              [
+                { key: 'organize', label: pick('组织与页面管理', 'Organize & Layout') },
+                { key: 'optimize', label: pick('压缩、优化与识别', 'Optimize, Compress & OCR') },
+                { key: 'convert', label: pick('格式互转与导出', 'Convert To & From') },
+                { key: 'edit', label: pick('编辑、签名与安全防护', 'Edit, Annotate & Security') },
+              ] as const
+            ).map((grp) => {
+              const items = visibleTools.filter((tool) => (tool.taskGroup ?? 'edit') === grp.key);
+              if (items.length === 0) return null;
+              return (
+                <div key={grp.key} className="space-y-3">
+                  <div className="flex items-center justify-between border-b border-[var(--edge)] pb-2">
+                    <h2 className="text-xs font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
+                      {grp.label}
+                    </h2>
+                    <span className="font-mono text-[11px] tabular-nums text-[var(--muted)]">
+                      {items.length}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {items.map((tool) => {
+                      const Icon = tool.icon;
+                      const meta = getToolCopy(t, tool);
+                      const isFav = favorites.includes(tool.id);
+                      const catColor = CATEGORY_COLOR_MAP.get(tool.category) ?? 'var(--brand)';
+                      return (
+                        <motion.div
+                          key={tool.id}
+                          whileTap={{ scale: 0.99 }}
+                          className="card group relative flex flex-col justify-between gap-2.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <button
+                              type="button"
+                              onClick={() => onSelectTool(tool.id)}
+                              className="flex min-w-0 items-center gap-2.5 text-start"
+                            >
+                              <span
+                                className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-[var(--edge)]"
+                                style={{
+                                  backgroundColor: `color-mix(in srgb, ${catColor} 12%, transparent)`,
+                                  color: catColor,
+                                }}
+                              >
+                                <Icon className="size-[18px]" aria-hidden="true" />
+                              </span>
+                              <h3 className="truncate text-[15px] font-semibold tracking-tight text-[var(--ink)] group-hover:text-[var(--brand)]">
+                                {meta.title}
+                              </h3>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onToggleFavorite(tool.id)}
+                              aria-label={isFav ? t.common.removeFavorite : t.common.addFavorite}
+                              className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--hover)] hover:text-[var(--ink)]"
+                            >
+                              <Star
+                                className={`size-4 ${isFav ? 'fill-current text-[var(--yellow)]' : ''}`}
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => onSelectTool(tool.id)}
+                            className="text-start"
+                          >
+                            <p className="line-clamp-2 text-[13px] leading-relaxed text-[var(--muted)]">
+                              {meta.summary}
+                            </p>
+                          </button>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         ) : viewMode === 'grid' ? (
           <motion.div

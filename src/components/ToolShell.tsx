@@ -1,6 +1,8 @@
-import { Suspense } from 'react';
-import { ArrowLeft, ChevronRight, Star } from 'lucide-react';
-import { CATEGORIES, TOOLS } from '../tools/registry';
+import { Suspense, useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, ChevronRight, Sparkles, Star } from 'lucide-react';
+import { usePendingPayload } from '../hooks/usePendingPayload';
+import { subscribeGeneratedOutput } from '../lib/format';
+import { CATEGORIES, TOOLS, getToolById } from '../tools/registry';
 import { getToolCopy, useI18n } from '../i18n';
 import type { CategoryId, ToolDefinition } from '../types/tool';
 
@@ -23,13 +25,46 @@ export function ToolShell({
   onSelectCategory,
   onSelectTool,
 }: ToolShellProps) {
-  const { t } = useI18n();
+  const { t, pick } = useI18n();
+  const { setPendingPayload } = usePendingPayload();
   const Icon = tool.icon;
   const meta = getToolCopy(t, tool);
   const ToolComponent = tool.component;
   const catColor = CATEGORY_COLOR_MAP.get(tool.category) ?? 'var(--brand)';
+  const [lastOutput, setLastOutput] = useState<{ file: File; filename: string; kind: 'pdf' | 'image' } | null>(null);
+
+  useEffect(() => {
+    setLastOutput(null);
+    return subscribeGeneratedOutput(({ blob, filename }) => {
+      const lower = filename.toLowerCase();
+      const isPdf = blob.type === 'application/pdf' || lower.endsWith('.pdf');
+      const isImg = blob.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp)$/i.test(lower);
+      if (!isPdf && !isImg) return;
+      const mime = blob.type || (isPdf ? 'application/pdf' : 'image/png');
+      const file = new File([blob], filename, { type: mime });
+      setLastOutput({ file, filename, kind: isPdf ? 'pdf' : 'image' });
+    });
+  }, [tool.id]);
+
+  const chainTargets = lastOutput
+    ? (lastOutput.kind === 'pdf'
+        ? ['pdf-compress', 'pdf-organize', 'pdf-sign', 'pdf-protect', 'pdf-to-jpg', 'pdf-watermark', 'pdf-split']
+        : ['image-compressor', 'image-crop-resize', 'photo-editor', 'smart-background-remover', 'exif-stripper', 'images-to-pdf', 'images-to-gif']
+      )
+        .filter((id) => id !== tool.id)
+        .map((id) => getToolById(id))
+        .filter((x): x is ToolDefinition => Boolean(x))
+        .slice(0, 6)
+    : [];
+
+  const handleChainTool = (targetId: string) => {
+    if (!lastOutput) return;
+    setPendingPayload({ kind: 'file', file: lastOutput.file, targetToolId: targetId });
+    onSelectTool(targetId);
+  };
+
   const related = TOOLS.filter(
-    (item) => item.category === tool.category && item.id !== tool.id,
+    (item) => item.category === tool.category && item.id !== tool.id && !item.presetVariant,
   ).slice(0, 12);
 
   return (
@@ -110,6 +145,70 @@ export function ToolShell({
         >
           <ToolComponent toolId={tool.id} />
         </Suspense>
+      </div>
+
+      {/* What-Next Output Pipeline Chaining Bar */}
+      {lastOutput && chainTargets.length > 0 && (
+        <div className="td-card border-[var(--brand)] bg-[var(--brand-soft)]/40 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink)]">
+              <Sparkles className="size-4 text-[var(--brand)]" aria-hidden="true" />
+              <span>
+                {pick(`已生成 ${lastOutput.filename} — 继续下一步操作：`, `Continue with ${lastOutput.filename} →`)}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setLastOutput(null)}
+              className="text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)]"
+            >
+              {pick('收起', 'Dismiss')}
+            </button>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {chainTargets.map((nextTool) => {
+              const NextIcon = nextTool.icon;
+              return (
+                <button
+                  key={nextTool.id}
+                  type="button"
+                  onClick={() => handleChainTool(nextTool.id)}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--edge-strong)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink)] shadow-[var(--sh-sm)] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)]"
+                >
+                  <NextIcon className="size-3.5 text-[var(--brand)]" aria-hidden="true" />
+                  <span>{getToolCopy(t, nextTool).title}</span>
+                  <ArrowRight className="size-3 text-[var(--muted)]" aria-hidden="true" />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Sticky Bottom Quick Bar */}
+      <div className="sticky bottom-0 z-30 -mx-3 flex items-center justify-between gap-2 border-t border-[var(--edge)] bg-[var(--header-bg)] px-3 pt-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:hidden">
+        <button type="button" onClick={onBackHome} className="td-btn h-9 px-3 text-xs">
+          <ArrowLeft className="size-3.5" aria-hidden="true" />
+          <span>{t.common.backHome}</span>
+        </button>
+        {chainTargets[0] ? (
+          <button
+            type="button"
+            onClick={() => handleChainTool(chainTargets[0].id)}
+            className="td-btn td-btn-primary h-9 flex-1 justify-center text-xs"
+          >
+            <span>{getToolCopy(t, chainTargets[0]).title}</span>
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+          </button>
+        ) : (
+          <button type="button" onClick={onToggleFavorite} className="td-btn h-9 px-3 text-xs">
+            <Star
+              className={`size-3.5 ${isFavorite ? 'fill-current text-[var(--yellow)]' : ''}`}
+              aria-hidden="true"
+            />
+            <span>{isFavorite ? t.common.removeFavorite : t.common.addFavorite}</span>
+          </button>
+        )}
       </div>
 
       {/* Related Tools Quick-Switcher */}

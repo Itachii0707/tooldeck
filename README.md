@@ -1,6 +1,6 @@
 # ToolDeck
 
-**682 privacy-first browser utilities across 12 categories — 100% client-side processing, zero server uploads, kinetic motion UI, Light & Dark modes, and 8 languages with RTL support.**
+**691 privacy-first browser utilities across 12 categories — 100% client-side processing, zero server uploads, kinetic motion UI, Light & Dark modes, and 8 languages with RTL support.**
 
 ---
 
@@ -15,12 +15,12 @@
 
 ---
 
-## Complete Tool Directory (682 Tools Across 12 Categories)
+## Complete Tool Directory (691 Tools Across 12 Categories)
 
 | Category | Count | Highlights |
 | --- | ---: | --- |
 | **Images** | 120 | Batch Image Compressor, Interactive Photo Editor Studio, Smart Flood-Fill Background Remover, Face & Privacy Censor Blur/Mosaic, HD Detail Upscaler (`2×`–`4×` + Unsharp + Split Compare), Animated GIF Maker, Meme Generator, Logo/Text Watermark Studio, Interactive Drag Cropper, PNG/JPG/WebP/BMP/ICO/AVIF/SVG/HTML-to-Image converters, EXIF/GPS stripper, Image-to-ASCII, Mesh & Grain generators |
-| **PDF** | 37 | Visual PDF Page Organizer, Compress PDF (DPI & Lossless Stream), PDF to JPG/PNG (+ ZIP), Edit & Annotate PDF, Electronic PDF Signer, Permanent PDF Redactor (+ PII Auto-Detect), Visual & Text Compare PDF, PDF to Markdown & CSV Table Extractor, Scan Camera to PDF, HTML to PDF, Unlock Password PDF, Repair & Recover PDF, PDF/A Packaging, Merge, Split, Rotate, Bates/Page Numbering, Watermark, Margin Crop |
+| **PDF** | 46 | Visual PDF Page Organizer, Compress PDF (DPI & Lossless Stream), OCR Scanned PDF (10+ Languages via Tesseract WASM), Protect PDF (RC4 128-bit Encryption), Word/Excel/PowerPoint ↔ PDF (`.docx`/`.xlsx`/`.pptx`), PDF to JPG/PNG (+ ZIP), Edit & Annotate PDF, Electronic PDF Signer, Permanent PDF Redactor (+ PII Auto-Detect), Visual & Text Compare PDF, Offline PDF Summarizer & On-Device Translator, PDF to Markdown & CSV Table Extractor, Scan Camera to PDF, HTML to PDF, Unlock/Repair PDF, PDF/A Packaging, Merge, Split (with Page Thumbnails), Rotate, Bates/Page Numbering, Watermark |
 | **Developer** | 94 | JSON Formatter & TypeScript/Go/Rust/Python/Zod/Schema generators, SQL Formatter/Minifier/IN Clause, cURL to `fetch()`/`axios`/Python, Regex Tester & Match Extractor, JWT Decoder & Payload Builder, HTML/CSS/JS Sandboxed Playground, Code-to-PNG Studio, Keyboard Event Tester, Browser Capabilities Inspector, CIDR Subnet & IPv4 tools |
 | **Data** | 29 | CSV ↔ JSON ↔ Markdown ↔ SQL INSERT, YAML ↔ JSON, NDJSON, BigInt Base Converter, Line Diff Checker, Synthetic Mock Data Generator (JSON/CSV/SQL), Descriptive Statistics Calculator, CSV-to-SVG Bar Chart |
 | **Text** | 85 | Word & CJK Counter, Flesch Readability, Case Converters, Line Cleaners/Sorters, Markdown Preview/TOC/Link Extractor, PII Text Redactor (Email/Phone/IP/Card/JWT), Whitespace Visualizer, Duplicate Word Finder, ROT13/Caesar/Morse/NATO/Unicode stylers |
@@ -38,7 +38,7 @@
 
 - **Framework:** React 19 + TypeScript 5.7 + Vite 7
 - **Styling & Motion:** Tailwind CSS v4 + custom design tokens (`src/styles/theme.css`) + `motion` (`motion/react`) + `lucide-react`
-- **Client-Side Libraries:** `pdf-lib`, `pdfjs-dist` (local worker), `jszip`, `qrcode`
+- **Client-Side Libraries:** `pdf-lib`, `pdfjs-dist` (local worker), `@pdfsmaller/pdf-encrypt-lite`, `tesseract.js` (WASM OCR), `jszip`, `qrcode`
 - **Testing:** Vitest + headless Chrome E2E verification
 
 ---
@@ -87,7 +87,7 @@ tooldeck/
 
 ## Keyboard Shortcuts
 
-- **`Ctrl + K` / `Cmd + K`** — Open global command search across all 682 tools and 8 languages
+- **`Ctrl + K` / `Cmd + K`** — Open global command search across all 691 tools and 8 languages
 - **`Escape`** — Close active modal or Category Sidebar drawer
 
 ## License
