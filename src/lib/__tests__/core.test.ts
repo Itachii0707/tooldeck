@@ -167,11 +167,11 @@ describe('color, cron, diff, text, ranges & magic bytes', () => {
     expect(ids('no-such-tool-xyz')).toHaveLength(0);
   });
 
-  it('registers 650+ unique tools across all 12 categories and resolves copy in all 8 locales', () => {
-    expect(SUPPORTED_LOCALES).toEqual(['en', 'zh-CN', 'ja', 'ko', 'vi', 'ar', 'es', 'pt']);
+  it('registers 690+ unique tools across all 12 categories and resolves copy in all 11 locales', () => {
+    expect(SUPPORTED_LOCALES).toEqual(['en', 'zh-CN', 'es', 'fr', 'de', 'pt', 'hi', 'ar', 'ja', 'ko', 'vi']);
     expect(LOCALES.ar.meta.dir).toBe('rtl');
     expect(CATEGORIES).toHaveLength(12);
-    expect(TOOLS.length).toBeGreaterThanOrEqual(650);
+    expect(TOOLS.length).toBeGreaterThanOrEqual(690);
     expect(new Set(TOOLS.map((t) => t.id)).size).toBe(TOOLS.length);
 
     for (const cat of CATEGORIES) {
@@ -233,6 +233,9 @@ describe('color, cron, diff, text, ranges & magic bytes', () => {
     for (const code of SUPPORTED_LOCALES) {
       const pack = LOCALES[code];
       expect(pack.meta.label.length).toBeGreaterThan(0);
+      if (code !== 'en') {
+        expect(pack.home.dropTitle).not.toBe(LOCALES.en.home.dropTitle);
+      }
       for (const cat of CATEGORIES) {
         expect(pack.categories[cat.id]?.name.length).toBeGreaterThan(0);
         expect(pack.categories[cat.id]?.description.length).toBeGreaterThan(0);

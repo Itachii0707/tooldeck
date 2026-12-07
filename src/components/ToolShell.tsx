@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronRight, Sparkles, Star } from 'lucide-react';
+import { ErrorBoundary } from './ErrorBoundary';
 import { usePendingPayload } from '../hooks/usePendingPayload';
 import { subscribeGeneratedOutput } from '../lib/format';
 import { CATEGORIES, TOOLS, getToolById } from '../tools/registry';
@@ -132,19 +133,21 @@ export function ToolShell({
 
       {/* Main Tool Workspace */}
       <div className="td-card overflow-hidden p-4 shadow-[var(--sh)] sm:p-6">
-        <Suspense
-          fallback={
-            <div className="space-y-3 py-6" aria-label={t.common.loadingTool}>
-              <div className="h-9 w-56 animate-pulse rounded-lg bg-[var(--surface-2)]" />
-              <div className="grid gap-4 lg:grid-cols-2">
-                <div className="h-64 animate-pulse rounded-xl bg-[var(--surface-2)]" />
-                <div className="h-64 animate-pulse rounded-xl bg-[var(--surface-2)]" />
+        <ErrorBoundary resetKey={tool.id} homeLabel={t.common.backHome} onBackHome={onBackHome}>
+          <Suspense
+            fallback={
+              <div className="space-y-3 py-6" aria-label={t.common.loadingTool}>
+                <div className="h-9 w-56 animate-pulse rounded-lg bg-[var(--surface-2)]" />
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <div className="h-64 animate-pulse rounded-xl bg-[var(--surface-2)]" />
+                  <div className="h-64 animate-pulse rounded-xl bg-[var(--surface-2)]" />
+                </div>
               </div>
-            </div>
-          }
-        >
-          <ToolComponent toolId={tool.id} />
-        </Suspense>
+            }
+          >
+            <ToolComponent toolId={tool.id} />
+          </Suspense>
+        </ErrorBoundary>
       </div>
 
       {/* What-Next Output Pipeline Chaining Bar */}

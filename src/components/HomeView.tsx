@@ -15,6 +15,7 @@ import { filterTools } from '../lib/search';
 import { CATEGORIES, TOOLS, getToolById } from '../tools/registry';
 import type { CategoryId, ToolDefinition } from '../types/tool';
 import { BrandMark } from './BrandMark';
+import type { LegalTab } from './LegalModal';
 import { UniversalDropzone } from './UniversalDropzone';
 
 interface HomeViewProps {
@@ -27,6 +28,7 @@ interface HomeViewProps {
   onSelectCategory: (category?: CategoryId) => void;
   onClearRecent: () => void;
   onOpenDrawer?: () => void;
+  onOpenLegal?: (tab: LegalTab) => void;
 }
 
 const CATEGORY_COLOR_MAP = new Map(CATEGORIES.map((c) => [c.id, c.colorVar]));
@@ -43,6 +45,7 @@ export function HomeView({
   onSelectCategory,
   onClearRecent,
   onOpenDrawer,
+  onOpenLegal,
 }: HomeViewProps) {
   const { locale, t, pick } = useI18n();
   const [query, setQuery] = useState('');
@@ -774,16 +777,36 @@ export function HomeView({
       </section>
 
       {/* Clean Footer */}
-      <footer className="flex flex-col items-start justify-between gap-3 border-t border-[var(--edge)] py-7 text-xs text-[var(--muted)] sm:flex-row sm:items-center">
-        <div className="flex items-center gap-2.5">
+      <footer className="flex flex-col items-start justify-between gap-4 border-t border-[var(--edge)] py-7 text-xs text-[var(--muted)] sm:flex-row sm:items-center">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <BrandMark size={20} />
           <span className="font-semibold text-[var(--ink)]">ToolDeck</span>
           <span aria-hidden="true">·</span>
           <span>{t.home.footerNote}</span>
         </div>
-        <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] text-[var(--ink)]">
-          <span className="size-2 rounded-full bg-[var(--success)]" aria-hidden="true" />
-          <span>{t.nav.localBadge}</span>
+        <div className="flex flex-wrap items-center gap-4">
+          {onOpenLegal && (
+            <nav aria-label="Legal and documentation" className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => onOpenLegal('privacy')}
+                className="font-medium text-[var(--ink-2)] underline-offset-4 transition-colors hover:text-[var(--ink)] hover:underline"
+              >
+                Privacy &amp; Terms
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenLegal('offline')}
+                className="font-medium text-[var(--ink-2)] underline-offset-4 transition-colors hover:text-[var(--ink)] hover:underline"
+              >
+                Offline PWA
+              </button>
+            </nav>
+          )}
+          <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] text-[var(--ink)]">
+            <span className="size-2 rounded-full bg-[var(--success)]" aria-hidden="true" />
+            <span>{t.nav.localBadge}</span>
+          </div>
         </div>
       </footer>
     </div>

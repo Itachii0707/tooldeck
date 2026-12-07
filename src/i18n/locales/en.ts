@@ -19,7 +19,7 @@ export const en: LocaleMessages = {
     categories: 'Categories',
     openMenu: 'Open navigation menu',
     closeMenu: 'Close navigation menu',
-    searchPlaceholder: 'Search 650+ tools…',
+    searchPlaceholder: 'Search 690+ tools…',
     searchShortcut: 'Ctrl K',
     localBadge: '100% Local · Zero Uploads',
     toggleTheme: 'Toggle light/dark theme',

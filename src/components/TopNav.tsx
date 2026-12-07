@@ -19,6 +19,7 @@ import type { ThemeMode } from '../hooks/usePreferences';
 import { TOOLS } from '../tools/registry';
 import type { CategoryId } from '../types/tool';
 import { BrandMark } from './BrandMark';
+import type { LegalTab } from './LegalModal';
 
 export type ActiveRoute =
   | { type: 'home' }
@@ -37,6 +38,7 @@ interface TopNavProps {
   onToggleDrawer: () => void;
   favoritesCount: number;
   recentCount: number;
+  onOpenLegal?: (tab: LegalTab) => void;
 }
 
 export function TopNav({
@@ -49,6 +51,7 @@ export function TopNav({
   onToggleDrawer,
   favoritesCount,
   recentCount,
+  onOpenLegal,
 }: TopNavProps) {
   const { locale, t, setLocale, pick } = useI18n();
   const [langOpen, setLangOpen] = useState(false);
@@ -230,6 +233,18 @@ export function TopNav({
                       Uploads: 0 B
                     </div>
                   </div>
+                  {onOpenLegal && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPrivacyOpen(false);
+                        onOpenLegal('privacy');
+                      }}
+                      className="mt-3 w-full rounded-md border border-[var(--edge)] bg-[var(--surface-2)] px-2.5 py-1.5 text-center text-[11px] font-semibold text-[var(--brand)] transition-colors hover:bg-[var(--hover)]"
+                    >
+                      Privacy, Terms &amp; Offline Info →
+                    </button>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>
@@ -257,7 +272,7 @@ export function TopNav({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -4, scale: 0.97 }}
                   transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-                  className="td-card absolute end-0 top-11 z-50 w-44 p-1.5 shadow-[var(--sh-lg)]"
+                  className="td-card absolute end-0 top-11 z-50 max-h-[70dvh] w-44 overflow-y-auto p-1.5 shadow-[var(--sh-lg)]"
                 >
                   {SUPPORTED_LOCALES.map((code) => {
                     const info = LOCALES[code].meta;

@@ -5,16 +5,17 @@ import { CategoryDrawer } from './components/CategoryDrawer';
 import { SearchModal } from './components/SearchModal';
 import { HomeView } from './components/HomeView';
 import { ToolShell } from './components/ToolShell';
+import { LegalModal, type LegalTab } from './components/LegalModal';
 import { useTheme, useToolCollections } from './hooks/usePreferences';
 import { PendingPayloadProvider } from './hooks/usePendingPayload';
 import { getToolCopy, useI18n } from './i18n';
 import { CATEGORIES, getToolById } from './tools/registry';
 import type { CategoryId } from './types/tool';
 
-function parseHashRoute(): ActiveRoute {
-  const hash = window.location.hash.replace(/^#\/?/, '');
-  if (!hash) return { type: 'home' };
-  const [segment, param] = hash.split('/');
+function parseSegments(raw: string): ActiveRoute {
+  const clean = raw.replace(/^#?\/+|\/+$/g, '');
+  if (!clean) return { type: 'home' };
+  const [segment, param] = clean.split('/');
   if (segment === 'tool' && param && getToolById(param)) {
     return { type: 'tool', toolId: param };
   }
@@ -26,18 +27,24 @@ function parseHashRoute(): ActiveRoute {
   return { type: 'home' };
 }
 
-function serializeRoute(route: ActiveRoute): string {
+function parseBrowserRoute(): ActiveRoute {
+  const hash = window.location.hash.replace(/^#\/?/, '');
+  if (hash) return parseSegments(hash);
+  return parseSegments(window.location.pathname);
+}
+
+function serializePath(route: ActiveRoute): string {
   switch (route.type) {
     case 'home':
-      return '#/';
+      return '/';
     case 'category':
-      return `#/category/${route.category}`;
+      return `/category/${route.category}`;
     case 'favorites':
-      return '#/favorites';
+      return '/favorites';
     case 'recent':
-      return '#/recent';
+      return '/recent';
     case 'tool':
-      return `#/tool/${route.toolId}`;
+      return `/tool/${route.toolId}`;
   }
 }
 
@@ -46,16 +53,28 @@ export default function App() {
   const { theme, toggleTheme } = useTheme();
   const { favorites, recent, toggleFavorite, recordRecent, clearRecent } = useToolCollections();
 
-  const [route, setRoute] = useState<ActiveRoute>(parseHashRoute);
+  const [route, setRoute] = useState<ActiveRoute>(parseBrowserRoute);
   const [searchOpen, setSearchOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [legalModal, setLegalModal] = useState<{ open: boolean; tab: LegalTab }>({
+    open: false,
+    tab: 'privacy',
+  });
+
+  // Upgrade legacy #/hash URLs smoothly into clean SEO History API paths on mount.
+  useEffect(() => {
+    if (window.location.hash.startsWith('#/')) {
+      const targetPath = serializePath(parseSegments(window.location.hash));
+      window.history.replaceState(null, '', targetPath);
+    }
+  }, []);
 
   const navigate = useCallback(
     (next: ActiveRoute) => {
       setRoute(next);
-      const targetHash = serializeRoute(next);
-      if (window.location.hash !== targetHash) {
-        window.location.hash = targetHash;
+      const targetPath = serializePath(next);
+      if (window.location.pathname !== targetPath || window.location.hash) {
+        window.history.pushState(null, '', targetPath);
       }
       if (next.type === 'tool') {
         recordRecent(next.toolId);
@@ -66,13 +85,24 @@ export default function App() {
   );
 
   useEffect(() => {
-    const onHashChange = () => {
-      const next = parseHashRoute();
+    const syncRoute = () => {
+      if (window.location.hash.startsWith('#/')) {
+        const nextFromHash = parseSegments(window.location.hash);
+        window.history.replaceState(null, '', serializePath(nextFromHash));
+        setRoute(nextFromHash);
+        if (nextFromHash.type === 'tool') recordRecent(nextFromHash.toolId);
+        return;
+      }
+      const next = parseBrowserRoute();
       setRoute(next);
       if (next.type === 'tool') recordRecent(next.toolId);
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener('hashchange', syncRoute);
+    return () => {
+      window.removeEventListener('popstate', syncRoute);
+      window.removeEventListener('hashchange', syncRoute);
+    };
   }, [recordRecent]);
 
   useEffect(() => {
@@ -89,11 +119,32 @@ export default function App() {
   const currentTool = route.type === 'tool' ? getToolById(route.toolId) : undefined;
 
   useEffect(() => {
-    document.title =
+    const pageTitle =
       route.type === 'tool' && currentTool
         ? `${getToolCopy(t, currentTool).title} · ToolDeck`
-        : t.meta.appTitle;
+        : route.type === 'category'
+          ? `${t.categories[route.category].name} · ToolDeck`
+          : t.meta.appTitle;
+
+    const pageDescription =
+      route.type === 'tool' && currentTool
+        ? getToolCopy(t, currentTool).description
+        : route.type === 'category'
+          ? t.categories[route.category].description
+          : t.meta.appDescription;
+
+    document.title = pageTitle;
+    const descMeta = document.querySelector('meta[name="description"]');
+    if (descMeta) descMeta.setAttribute('content', pageDescription);
+    const canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) {
+      canonical.setAttribute('href', `${window.location.origin}${serializePath(route)}`);
+    }
   }, [route, currentTool, t]);
+
+  const openLegal = useCallback((tab: LegalTab) => {
+    setLegalModal({ open: true, tab });
+  }, []);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -116,6 +167,7 @@ export default function App() {
             onToggleDrawer={() => setDrawerOpen((prev) => !prev)}
             favoritesCount={favorites.length}
             recentCount={recent.length}
+            onOpenLegal={openLegal}
           />
 
           <CategoryDrawer
@@ -163,6 +215,7 @@ export default function App() {
                   }
                   onClearRecent={clearRecent}
                   onOpenDrawer={() => setDrawerOpen(true)}
+                  onOpenLegal={openLegal}
                 />
               </motion.div>
             )}
@@ -172,6 +225,12 @@ export default function App() {
             open={searchOpen}
             onClose={() => setSearchOpen(false)}
             onSelectTool={(toolId) => navigate({ type: 'tool', toolId })}
+          />
+
+          <LegalModal
+            open={legalModal.open}
+            initialTab={legalModal.tab}
+            onClose={() => setLegalModal((prev) => ({ ...prev, open: false }))}
           />
         </div>
       </PendingPayloadProvider>

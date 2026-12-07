@@ -2,16 +2,19 @@
   "name": "tooldeck",
   "private": true,
   "version": "1.0.0",
-  "description": "Privacy-first client-side workbench with 650+ local browser tools across 12 categories, zero uploads, and 8 languages.",
+  "description": "Privacy-first client-side workbench with 690+ local browser tools across 12 categories, zero uploads, offline PWA, and 11 languages.",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/postbuild.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource/archivo": "^5.3.1",
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "@pdfsmaller/pdf-encrypt-lite": "^1.2.0",
     "jszip": "^3.10.1",
     "lucide-react": "^0.475.0",
