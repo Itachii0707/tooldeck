@@ -5,6 +5,8 @@ import {
   LayoutGrid,
   List,
   PanelLeftOpen,
+  Pause,
+  Play,
   Search,
   Star,
   Trash2,
@@ -32,6 +34,8 @@ interface HomeViewProps {
   onOpenDrawer?: () => void;
   onOpenLegal?: (tab: LegalTab) => void;
   onOpenWelcome?: () => void;
+  effectiveReduced?: boolean;
+  onToggleMotion?: () => void;
 }
 
 const CATEGORY_COLOR_MAP = new Map(CATEGORIES.map((c) => [c.id, c.colorVar]));
@@ -50,6 +54,8 @@ export function HomeView({
   onOpenDrawer,
   onOpenLegal,
   onOpenWelcome,
+  effectiveReduced = false,
+  onToggleMotion,
 }: HomeViewProps) {
   const { locale, t, pick } = useI18n();
   const [query, setQuery] = useState('');
@@ -140,7 +146,7 @@ export function HomeView({
           <div className="space-y-5 lg:col-span-7">
             {/* Crisp Staggered Display Typography (Option 1 Kinetic Entrance) */}
             {locale === 'en' ? (
-              <h1 className="font-display-tangled text-balance text-[clamp(2.35rem,5vw,3.9rem)] leading-[0.98] tracking-tight text-[var(--ink)]">
+              <h1 key={effectiveReduced ? 'reduced' : 'live'} className="font-display-tangled text-balance text-[clamp(2.35rem,5vw,3.9rem)] leading-[0.98] tracking-tight text-[var(--ink)]">
                 <StaggerText text="One private deck." className="block" startIndex={0} />
                 <StaggerText
                   text={`${TOOLS.length} local tools.`}
@@ -149,7 +155,7 @@ export function HomeView({
                 />
               </h1>
             ) : (
-              <h1 className="font-display-tangled text-balance text-3xl leading-[1.06] tracking-tight text-[var(--ink)] sm:text-4xl lg:text-[46px]">
+              <h1 key={effectiveReduced ? 'reduced' : 'live'} className="font-display-tangled text-balance text-3xl leading-[1.06] tracking-tight text-[var(--ink)] sm:text-4xl lg:text-[46px]">
                 <StaggerText text={t.home.heroTitle} />
               </h1>
             )}
@@ -761,6 +767,16 @@ export function HomeView({
                 className="font-medium text-[var(--ink-2)] underline-offset-4 transition-colors hover:text-[var(--ink)] hover:underline"
               >
                 Quick Guide
+              </button>
+            )}
+            {onToggleMotion && (
+              <button
+                type="button"
+                onClick={onToggleMotion}
+                className="inline-flex items-center gap-1.5 font-medium text-[var(--ink-2)] underline-offset-4 transition-colors hover:text-[var(--ink)] hover:underline"
+              >
+                {effectiveReduced ? <Play className="size-3" aria-hidden="true" /> : <Pause className="size-3" aria-hidden="true" />}
+                <span>{effectiveReduced ? 'Motion: Off (Play)' : 'Motion: Live'}</span>
               </button>
             )}
             {onOpenLegal && (

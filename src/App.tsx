@@ -7,7 +7,7 @@ import { HomeView } from './components/HomeView';
 import { ToolShell } from './components/ToolShell';
 import { LegalModal, type LegalTab } from './components/LegalModal';
 import { WelcomeView } from './components/WelcomeView';
-import { useTheme, useToolCollections } from './hooks/usePreferences';
+import { useMotionMode, useTheme, useToolCollections } from './hooks/usePreferences';
 import { PendingPayloadProvider } from './hooks/usePendingPayload';
 import { getToolCopy, useI18n } from './i18n';
 import { CATEGORIES, getToolById } from './tools/registry';
@@ -52,6 +52,7 @@ function serializePath(route: ActiveRoute): string {
 export default function App() {
   const { t } = useI18n();
   const { theme, toggleTheme } = useTheme();
+  const { motionMode, osReduced, effectiveReduced, toggleMotionMode } = useMotionMode();
   const { favorites, recent, toggleFavorite, recordRecent, clearRecent } = useToolCollections();
 
   const [route, setRoute] = useState<ActiveRoute>(parseBrowserRoute);
@@ -178,7 +179,7 @@ export default function App() {
   }, []);
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={motionMode === 'reduced' || effectiveReduced ? 'always' : 'never'}>
       <PendingPayloadProvider>
         <div className="flex min-h-dvh flex-col bg-[var(--paper)] text-[var(--ink)]">
           <a
@@ -217,6 +218,9 @@ export default function App() {
                 onSelectCategory={(category) => navigate({ type: 'category', category })}
                 onOpenSearch={() => setSearchOpen(true)}
                 onOpenLegal={openLegal}
+                effectiveReduced={effectiveReduced}
+                osReduced={osReduced}
+                onToggleMotion={toggleMotionMode}
               />
             ) : route.type === 'tool' && currentTool ? (
               <motion.div
@@ -255,6 +259,8 @@ export default function App() {
                   onOpenDrawer={() => setDrawerOpen(true)}
                   onOpenLegal={openLegal}
                   onOpenWelcome={reopenWelcome}
+                  effectiveReduced={effectiveReduced}
+                  onToggleMotion={toggleMotionMode}
                 />
               </motion.div>
             )}

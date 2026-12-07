@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Cpu, Search, ShieldCheck, Sparkles, Upload } from 'lucide-react';
+import { ArrowRight, BookOpen, Cpu, Pause, Play, Search, ShieldCheck, Sparkles, Upload } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useI18n } from '../i18n';
 import { CATEGORIES, TOOLS } from '../tools/registry';
@@ -13,6 +13,9 @@ interface WelcomeViewProps {
   onSelectCategory: (category: CategoryId) => void;
   onOpenSearch: () => void;
   onOpenLegal: (tab: LegalTab) => void;
+  effectiveReduced: boolean;
+  osReduced: boolean;
+  onToggleMotion: () => void;
 }
 
 const GUIDE_STEPS = [
@@ -41,28 +44,49 @@ export function WelcomeView({
   onSelectCategory,
   onOpenSearch,
   onOpenLegal,
+  effectiveReduced,
+  osReduced,
+  onToggleMotion,
 }: WelcomeViewProps) {
   const { locale, t, pick } = useI18n();
+  const animKey = effectiveReduced ? 'reduced' : 'live';
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-between gap-8 px-3 py-8 sm:px-6 sm:py-12 lg:px-8">
       <div className="space-y-8">
         {/* Welcome Hero with Option 1 Staggered Kinetic Entrance */}
         <section className="space-y-5">
-          <div className="inline-flex items-center gap-3 rounded-xl border border-[var(--edge)] bg-[var(--surface)] px-3.5 py-2 shadow-[var(--sh-sm)]">
-            <BrandMark size={26} />
-            <span className="text-xs font-semibold tracking-tight text-[var(--ink)]">
-              {pick('欢迎来到 ToolDeck', 'Welcome to ToolDeck')}
-            </span>
-            <span className="h-3.5 w-px bg-[var(--edge-strong)]" aria-hidden="true" />
-            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-[var(--muted)]">
-              <span className="size-1.5 rounded-full bg-[var(--success)]" aria-hidden="true" />
-              <span>{t.nav.localBadge}</span>
-            </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="inline-flex items-center gap-3 rounded-xl border border-[var(--edge)] bg-[var(--surface)] px-3.5 py-2 shadow-[var(--sh-sm)]">
+              <BrandMark size={26} />
+              <span className="text-xs font-semibold tracking-tight text-[var(--ink)]">
+                {pick('欢迎来到 ToolDeck', 'Welcome to ToolDeck')}
+              </span>
+              <span className="h-3.5 w-px bg-[var(--edge-strong)]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-[var(--muted)]">
+                <span className="size-1.5 rounded-full bg-[var(--success)]" aria-hidden="true" />
+                <span>{t.nav.localBadge}</span>
+              </span>
+            </div>
+
+            {effectiveReduced && (
+              <button
+                type="button"
+                onClick={onToggleMotion}
+                className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-[var(--brand)] bg-[var(--brand-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--brand)] shadow-[var(--sh-sm)] transition-colors hover:bg-[var(--brand)] hover:text-white"
+              >
+                <Play className="size-3.5 shrink-0 fill-current" aria-hidden="true" />
+                <span>
+                  {osReduced
+                    ? 'OS Reduced Motion Active · Play Live Animations'
+                    : 'Animations Paused · Play Live Motion'}
+                </span>
+              </button>
+            )}
           </div>
 
           {locale === 'en' ? (
-            <h1 className="font-display-tangled text-balance text-[clamp(2.5rem,5.8vw,4.35rem)] leading-[0.98] tracking-tight text-[var(--ink)]">
+            <h1 key={animKey} className="font-display-tangled text-balance text-[clamp(2.5rem,5.8vw,4.35rem)] leading-[0.98] tracking-tight text-[var(--ink)]">
               <StaggerText text="One private deck." className="block" startIndex={0} />
               <StaggerText
                 text={`${TOOLS.length} local tools.`}
@@ -71,7 +95,7 @@ export function WelcomeView({
               />
             </h1>
           ) : (
-            <h1 className="font-display-tangled text-balance text-3xl leading-[1.06] tracking-tight text-[var(--ink)] sm:text-5xl">
+            <h1 key={animKey} className="font-display-tangled text-balance text-3xl leading-[1.06] tracking-tight text-[var(--ink)] sm:text-5xl">
               <StaggerText text={t.home.heroTitle} />
             </h1>
           )}
@@ -177,6 +201,14 @@ export function WelcomeView({
       <footer className="flex flex-col items-start justify-between gap-3 border-t border-[var(--edge)] pt-5 text-xs text-[var(--muted)] sm:flex-row sm:items-center">
         <span>{t.home.footerNote}</span>
         <div className="flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            onClick={onToggleMotion}
+            className="inline-flex items-center gap-1.5 font-medium text-[var(--ink-2)] underline-offset-4 hover:text-[var(--ink)] hover:underline"
+          >
+            {effectiveReduced ? <Play className="size-3" aria-hidden="true" /> : <Pause className="size-3" aria-hidden="true" />}
+            <span>{effectiveReduced ? 'Motion: Off (Play)' : 'Motion: Live'}</span>
+          </button>
           <button
             type="button"
             onClick={() => onOpenLegal('privacy')}

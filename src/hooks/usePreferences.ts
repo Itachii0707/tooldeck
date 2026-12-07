@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 
 export type ThemeMode = 'light' | 'dark';
+export type MotionMode = 'auto' | 'full' | 'reduced';
 
 const THEME_KEY = 'tooldeck-theme';
+const MOTION_KEY = 'tooldeck-motion';
 const FAV_KEY = 'tooldeck-favorites';
 const RECENT_KEY = 'tooldeck-recent';
 const MAX_RECENT = 12;
@@ -90,4 +92,50 @@ export function useToolCollections() {
   }, []);
 
   return { favorites, recent, toggleFavorite, recordRecent, clearRecent };
+}
+
+function readInitialMotion(): MotionMode {
+  try {
+    const saved = localStorage.getItem(MOTION_KEY);
+    if (saved === 'auto' || saved === 'full' || saved === 'reduced') return saved;
+  } catch {
+    // ignore
+  }
+  return 'auto';
+}
+
+export function useMotionMode() {
+  const [motionMode, setMotionMode] = useState<MotionMode>(readInitialMotion);
+  const [osReduced, setOsReduced] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false,
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => setOsReduced(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.motion = motionMode;
+    try {
+      localStorage.setItem(MOTION_KEY, motionMode);
+    } catch {
+      // ignore
+    }
+  }, [motionMode]);
+
+  const effectiveReduced = motionMode === 'reduced' || (motionMode === 'auto' && osReduced);
+
+  const toggleMotionMode = useCallback(() => {
+    setMotionMode((prev) => {
+      if (prev === 'full') return 'reduced';
+      if (prev === 'reduced') return osReduced ? 'full' : 'auto';
+      return osReduced ? 'full' : 'reduced';
+    });
+  }, [osReduced]);
+
+  return { motionMode, osReduced, effectiveReduced, setMotionMode, toggleMotionMode };
 }
