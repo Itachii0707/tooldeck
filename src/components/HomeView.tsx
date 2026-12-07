@@ -94,6 +94,24 @@ export function HomeView({
       .filter((x): x is ToolDefinition => Boolean(x));
   }, [favorites, recent]);
 
+  const spotlightWorkflows = useMemo(() => {
+    const ids = [
+      'pdf-compress',
+      'pdf-merge',
+      'pdf-organize',
+      'pdf-to-jpg',
+      'pdf-sign',
+      'image-compressor',
+      'photo-editor',
+      'smart-background-remover',
+      'image-crop-resize',
+      'blur-face-censor',
+    ];
+    return ids
+      .map((id) => getToolById(id))
+      .filter((x): x is ToolDefinition => Boolean(x));
+  }, []);
+
   return (
     <div className="mx-auto w-full max-w-6xl px-3 sm:px-6 lg:px-8">
       {/* Kinetic Hero + Smart Dropzone */}
@@ -231,7 +249,7 @@ export function HomeView({
 
       {/* Quick-Launch Favorites / Recent Strip */}
       {mode === 'home' && !selectedCategory && !query && quickChips.length > 0 && (
-        <section className="mb-5 flex items-center gap-2 overflow-x-auto no-scrollbar rounded-xl border border-[var(--edge)] bg-[var(--surface)] px-3 py-2.5 shadow-[var(--sh-sm)]">
+        <section className="mb-4 flex items-center gap-2 overflow-x-auto no-scrollbar rounded-xl border border-[var(--edge)] bg-[var(--surface)] px-3 py-2.5 shadow-[var(--sh-sm)]">
           <span className="td-label shrink-0 pe-1">
             {favorites.length > 0 ? t.home.favoritesTitle : t.home.recentTitle}
           </span>
@@ -249,6 +267,33 @@ export function HomeView({
               </button>
             );
           })}
+        </section>
+      )}
+
+      {/* Spotlight Workflows (Instant Entry for Everyday PDF & Image Tasks) */}
+      {mode === 'home' && !selectedCategory && !query && (
+        <section className="mb-5 space-y-2">
+          <div className="flex items-center justify-between px-0.5">
+            <span className="td-label">{t.home.featuredTitle}</span>
+            <span className="font-mono text-[11px] text-[var(--muted)]">PDF &amp; IMAGE SUITE</span>
+          </div>
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            {spotlightWorkflows.map((tool) => {
+              const Icon = tool.icon;
+              const catColor = CATEGORY_COLOR_MAP.get(tool.category) ?? 'var(--brand)';
+              return (
+                <button
+                  key={tool.id}
+                  type="button"
+                  onClick={() => onSelectTool(tool.id)}
+                  className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-[var(--edge)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink)] shadow-[var(--sh-sm)] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)]"
+                >
+                  <Icon className="size-3.5 shrink-0" style={{ color: catColor }} aria-hidden="true" />
+                  <span>{getToolCopy(t, tool).title}</span>
+                </button>
+              );
+            })}
+          </div>
         </section>
       )}
 

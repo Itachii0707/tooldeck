@@ -22,6 +22,7 @@ import { formatSql, minifySql } from '../sql-format';
 import { optimizeSvg, svgToReactJsx } from '../svg-optimize';
 import { analyzeText, computeLineDiff, markdownToHtml } from '../text-diff';
 import { LOCALES, SUPPORTED_LOCALES, getToolCopy } from '../../i18n';
+import { encodeAnimatedGif } from '../gif-encoder';
 import { CATEGORIES, TOOLS } from '../../tools/registry';
 
 describe('codecs', () => {
@@ -180,9 +181,33 @@ describe('color, cron, diff, text, ranges & magic bytes', () => {
       'markdown-to-pdf',
       'binaural-beats-synth',
       'image-to-ascii-studio',
+      'pdf-compress',
+      'pdf-organize',
+      'pdf-to-jpg',
+      'pdf-edit',
+      'pdf-sign',
+      'pdf-redact',
+      'pdf-compare',
+      'image-compressor',
+      'photo-editor',
+      'smart-background-remover',
+      'blur-face-censor',
+      'meme-generator',
+      'images-to-gif',
     ]) {
       expect(TOOLS.some((t) => t.id === id)).toBe(true);
     }
+
+    const gif = encodeAnimatedGif(
+      [
+        { rgba: new Uint8ClampedArray(4 * 4 * 4).fill(255), width: 4, height: 4, delayMs: 100 },
+        { rgba: new Uint8ClampedArray(4 * 4 * 4).fill(10), width: 4, height: 4, delayMs: 100 },
+      ],
+      4,
+      4,
+    );
+    expect(String.fromCharCode(...gif.slice(0, 6))).toBe('GIF89a');
+    expect(gif[gif.length - 1]).toBe(0x3b);
 
     for (const code of SUPPORTED_LOCALES) {
       const pack = LOCALES[code];

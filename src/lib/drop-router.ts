@@ -13,8 +13,8 @@ export function detectDroppedFile(file: File): DropMatch {
     return {
       kind: 'file',
       detectedLabel: 'PDF Document',
-      detail: `${file.name} · Ready for local splitting, merging, or rotation`,
-      toolIds: ['pdf-split', 'pdf-rotate', 'pdf-merge', 'file-inspector'],
+      detail: `${file.name} · Split, compress, organize pages, convert to JPG, sign, redact, or merge locally`,
+      toolIds: ['pdf-split', 'pdf-compress', 'pdf-organize', 'pdf-to-jpg', 'pdf-sign', 'pdf-merge', 'file-inspector'],
     };
   }
 
@@ -31,8 +31,8 @@ export function detectDroppedFile(file: File): DropMatch {
     return {
       kind: 'file',
       detectedLabel: 'Raster Image',
-      detail: `${file.name} · Compress, resize, strip EXIF metadata, or pack into PDF`,
-      toolIds: ['image-converter', 'exif-stripper', 'image-crop-resize', 'image-base64', 'images-to-pdf'],
+      detail: `${file.name} · Compress, edit, remove background, crop, strip EXIF, or pack into PDF`,
+      toolIds: ['image-compressor', 'photo-editor', 'smart-background-remover', 'image-crop-resize', 'image-converter', 'exif-stripper', 'images-to-pdf'],
     };
   }
 

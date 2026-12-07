@@ -32,5 +32,6 @@ export interface ToolDefinition {
   description?: string;
   /** Extra bilingual search aliases for instant search across languages */
   keywords: string[];
+  accepts?: string[];
   component: LazyExoticComponent<ComponentType<{ toolId?: string }>>;
 }

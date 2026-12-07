@@ -1,12 +1,12 @@
 # ToolDeck
 
-**656 privacy-first browser utilities across 12 categories — 100% client-side processing, zero server uploads, kinetic motion UI, Light & Dark modes, and 8 languages with RTL support.**
+**682 privacy-first browser utilities across 12 categories — 100% client-side processing, zero server uploads, kinetic motion UI, Light & Dark modes, and 8 languages with RTL support.**
 
 ---
 
 ## Why ToolDeck
 
-- **Zero Server Uploads:** Every image filter, PDF merge/split/stamp/invoice generation, ZIP archive operation, AES-256-GCM encryption, TOTP 2FA calculation, ECDSA/RSA key pair generation, audio DSP waveform export, and code conversion executes directly in browser memory via Web Crypto, HTML5 Canvas, Web Audio API, `pdf-lib`, `jszip`, and `qrcode`.
+- **Zero Server Uploads:** Every image filter, PDF merge/split/compress/organize/edit/sign/redact/compare/stamp/invoice operation, animated GIF synthesis, ZIP archive operation, AES-256-GCM encryption, TOTP 2FA calculation, ECDSA/RSA key pair generation, audio DSP waveform export, and code conversion executes directly in browser memory via Web Crypto, HTML5 Canvas, Web Audio API, `pdf-lib`, `pdfjs-dist` (bundled local worker), `jszip`, and `qrcode`.
 - **Smart Auto-Router Dropzone:** Drop any local file (`.pdf`, `.png`, `.jpg`, `.webp`, `.svg`, `.zip`, binary magic bytes) or paste raw text (JSON, JWT, SQL, CSV, YAML, URL, Hex color) directly on the home workbench to detect its format and jump straight into matching tools with your payload preloaded.
 - **Kinetic UI & Collapsible Category Navigation:** Built with `motion/react` (`prefers-reduced-motion` compliant), tight-tracked editorial display typography, a slide-out **Categories Drawer** that auto-closes when a tool is selected, and instant `Ctrl+K` / `Cmd+K` cross-language fuzzy command search.
 - **Responsive Light & Dark Themes:** Engineered with WCAG AA+ high-contrast surface tokens across Desktop (`1440px+`), Tablet (`768px+`), and Mobile (`390px+`), supporting seamless Light & Dark theme switching.
@@ -15,12 +15,12 @@
 
 ---
 
-## Complete Tool Directory (656 Tools Across 12 Categories)
+## Complete Tool Directory (682 Tools Across 12 Categories)
 
 | Category | Count | Highlights |
 | --- | ---: | --- |
-| **Images** | 109 | PNG/JPG/WebP/BMP/ICO/AVIF/SVG converters, EXIF/GPS stripper, Aspect crops, Sharpen/Emboss/Edge/Halftone/Sketch filters, Color Blindness simulators (Protanopia/Deuteranopia/Tritanopia), White Background Remover, Browser Window Frame, Image-to-ASCII, Mesh & Grain PNG generators |
-| **PDF** | 22 | PDF Merge, Split, Rotate, Images to PDF, Text-to-PDF, Markdown-to-PDF, Metadata Viewer & Editor, Delete/Reorder/Duplicate Pages, Odd/Even Extractor, Page & Bates Numbering, Header/Footer Stamp, Diagonal Watermark, Margin Crop, Resize to A4, Clean Metadata Stripper |
+| **Images** | 120 | Batch Image Compressor, Interactive Photo Editor Studio, Smart Flood-Fill Background Remover, Face & Privacy Censor Blur/Mosaic, HD Detail Upscaler (`2×`–`4×` + Unsharp + Split Compare), Animated GIF Maker, Meme Generator, Logo/Text Watermark Studio, Interactive Drag Cropper, PNG/JPG/WebP/BMP/ICO/AVIF/SVG/HTML-to-Image converters, EXIF/GPS stripper, Image-to-ASCII, Mesh & Grain generators |
+| **PDF** | 37 | Visual PDF Page Organizer, Compress PDF (DPI & Lossless Stream), PDF to JPG/PNG (+ ZIP), Edit & Annotate PDF, Electronic PDF Signer, Permanent PDF Redactor (+ PII Auto-Detect), Visual & Text Compare PDF, PDF to Markdown & CSV Table Extractor, Scan Camera to PDF, HTML to PDF, Unlock Password PDF, Repair & Recover PDF, PDF/A Packaging, Merge, Split, Rotate, Bates/Page Numbering, Watermark, Margin Crop |
 | **Developer** | 94 | JSON Formatter & TypeScript/Go/Rust/Python/Zod/Schema generators, SQL Formatter/Minifier/IN Clause, cURL to `fetch()`/`axios`/Python, Regex Tester & Match Extractor, JWT Decoder & Payload Builder, HTML/CSS/JS Sandboxed Playground, Code-to-PNG Studio, Keyboard Event Tester, Browser Capabilities Inspector, CIDR Subnet & IPv4 tools |
 | **Data** | 29 | CSV ↔ JSON ↔ Markdown ↔ SQL INSERT, YAML ↔ JSON, NDJSON, BigInt Base Converter, Line Diff Checker, Synthetic Mock Data Generator (JSON/CSV/SQL), Descriptive Statistics Calculator, CSV-to-SVG Bar Chart |
 | **Text** | 85 | Word & CJK Counter, Flesch Readability, Case Converters, Line Cleaners/Sorters, Markdown Preview/TOC/Link Extractor, PII Text Redactor (Email/Phone/IP/Card/JWT), Whitespace Visualizer, Duplicate Word Finder, ROT13/Caesar/Morse/NATO/Unicode stylers |
@@ -38,7 +38,7 @@
 
 - **Framework:** React 19 + TypeScript 5.7 + Vite 7
 - **Styling & Motion:** Tailwind CSS v4 + custom design tokens (`src/styles/theme.css`) + `motion` (`motion/react`) + `lucide-react`
-- **Client-Side Libraries:** `pdf-lib`, `jszip`, `qrcode`
+- **Client-Side Libraries:** `pdf-lib`, `pdfjs-dist` (local worker), `jszip`, `qrcode`
 - **Testing:** Vitest + headless Chrome E2E verification
 
 ---
@@ -87,7 +87,7 @@ tooldeck/
 
 ## Keyboard Shortcuts
 
-- **`Ctrl + K` / `Cmd + K`** — Open global command search across all 656 tools and 8 languages
+- **`Ctrl + K` / `Cmd + K`** — Open global command search across all 682 tools and 8 languages
 - **`Escape`** — Close active modal or Category Sidebar drawer
 
 ## License
