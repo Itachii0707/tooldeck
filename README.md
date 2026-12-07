@@ -71,7 +71,6 @@ npm run preview
 
 ```text
 tooldeck/
-├── .github/workflows/deploy.yml   # Static CI build & deployment workflow
 ├── public/                        # App icon & web manifest
 ├── src/
 │   ├── components/                # TopNav, CategoryDrawer, HomeView, ToolShell, SearchModal, Dropzones
