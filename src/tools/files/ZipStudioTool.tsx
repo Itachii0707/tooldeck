@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import JSZip from 'jszip';
-import { Download, Trash2 } from 'lucide-react';
+import { Download, FileText, Folder, Trash2 } from 'lucide-react';
 import { FileDropZone } from '../../components/FileDropZone';
 import { usePendingPayload } from '../../hooks/usePendingPayload';
 import { downloadBlob, formatBytes } from '../../lib/format';
@@ -115,9 +115,13 @@ export default function ZipStudioTool() {
                 {entries.map((entry) => (
                   <div key={entry.name} className="td-card-flat flex items-center justify-between gap-2 px-3 py-2">
                     <div className="min-w-0 flex-1">
-                      <div className="truncate font-mono text-xs font-bold">
-                        {entry.dir ? '📁 ' : '📄 '}
-                        {entry.name}
+                      <div className="flex min-w-0 items-center gap-2 truncate font-mono text-xs font-bold">
+                        {entry.dir ? (
+                          <Folder className="size-3.5 shrink-0 text-[var(--brand)]" aria-hidden="true" />
+                        ) : (
+                          <FileText className="size-3.5 shrink-0 text-[var(--muted)]" aria-hidden="true" />
+                        )}
+                        <span className="truncate">{entry.name}</span>
                       </div>
                       <div className="font-mono text-[10px] text-[var(--ink-3)]">
                         {entry.date.toLocaleString()}

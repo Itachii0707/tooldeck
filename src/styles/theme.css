@@ -481,4 +481,11 @@ select:focus-visible,
       cursor: pointer;
     }
   }
+
+  /* Consistent architectural stroke weight across Lucide UI icons */
+  svg.lucide {
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
 }

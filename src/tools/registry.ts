@@ -71,6 +71,7 @@ import { SECURITY_CATALOG } from './catalog/securityCatalog';
 import { MEDIA_SOCIAL_CATALOG } from './catalog/mediaSocialCatalog';
 import { BUSINESS_PDF_CATALOG } from './catalog/businessPdfCatalog';
 import { STUDIO_CATALOG } from './catalog/studioCatalog';
+import { resolveToolIcon } from './iconResolver';
 
 const PdfToImagesTool = lazy(() => import('./pdf/PdfToImagesTool'));
 const PdfOrganizeTool = lazy(() => import('./pdf/PdfOrganizeTool'));
@@ -983,7 +984,10 @@ function buildCatalogTools(): ToolDefinition[] {
   ]) {
     if (seen.has(tool.id)) continue;
     seen.add(tool.id);
-    merged.push(tool);
+    merged.push({
+      ...tool,
+      icon: resolveToolIcon(tool.id, tool.category, tool.icon),
+    });
   }
   return merged;
 }

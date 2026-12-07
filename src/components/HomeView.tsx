@@ -380,6 +380,7 @@ export function HomeView({
               {CATEGORIES.map((cat, idx) => {
                 const active = selectedCategory === cat.id;
                 const count = categoryCounts.get(cat.id) ?? 0;
+                const CatIcon = cat.icon;
                 return (
                   <motion.button
                     key={cat.id}
@@ -408,9 +409,9 @@ export function HomeView({
                         aria-hidden="true"
                       />
                     )}
-                    <span
-                      className="relative z-10 size-1.5 rounded-full"
-                      style={{ backgroundColor: active ? '#ffffff' : cat.colorVar }}
+                    <CatIcon
+                      className="relative z-10 size-3.5 shrink-0"
+                      style={{ color: active ? '#ffffff' : cat.colorVar }}
                       aria-hidden="true"
                     />
                     <span className="relative z-10">{t.categories[cat.id].name}</span>
@@ -710,7 +711,7 @@ export function HomeView({
                         color: catColor,
                       }}
                     >
-                      <Icon className="size-4" aria-hidden="true" />
+                      <Icon className="size-[18px]" aria-hidden="true" />
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
