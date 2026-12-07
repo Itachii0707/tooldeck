@@ -27,8 +27,8 @@ export const en: LocaleMessages = {
   },
   home: {
     heroEyebrow: 'CLIENT-SIDE WORKBENCH · ZERO SERVER UPLOADS',
-    heroTitle: 'Every file & dev utility. Right in your browser.',
-    heroSubtitle: 'Process images, PDFs, JSON, SQL, SVG, crypto, and archives directly in browser memory. No accounts, no tracking, no file size caps.',
+    heroTitle: 'One private deck. 691 local tools.',
+    heroSubtitle: 'Convert PDFs & Office files, edit images, run OCR, format JSON/SQL, and encrypt data directly in browser memory — zero accounts, zero uploads, offline-ready.',
     searchHint: 'Filter tools by name, extension, or keyword…',
     statsTools: 'Local Tools',
     statsCategories: 'Categories',

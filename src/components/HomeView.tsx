@@ -130,100 +130,49 @@ export function HomeView({
 
   return (
     <div className="mx-auto w-full max-w-6xl px-3 sm:px-6 lg:px-8">
-      {/* Kinetic Hero + Smart Dropzone */}
+      {/* Architectural Workbench Hero + Smart Dropzone */}
       {mode === 'home' && !selectedCategory && !query && (
-        <section className="grid items-center gap-6 py-6 sm:gap-8 sm:py-10 lg:grid-cols-12 lg:py-12">
+        <section className="grid items-center gap-6 py-7 sm:gap-8 sm:py-10 lg:grid-cols-12 lg:py-12">
           <div className="space-y-5 lg:col-span-7">
-            {/* Status Bar + Tilted Spec Pill */}
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, ease: HERO_EASE }}
-              className="flex flex-wrap items-center gap-2.5"
-            >
-              <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
-                <span className="size-2 rounded-full bg-[var(--success)]" aria-hidden="true" />
-                <span>TOOLDECK · {t.nav.localBadge}</span>
-              </span>
-              <span className="inline-flex items-center rounded-full border border-[var(--stamp-border)] bg-[var(--stamp-bg)] px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wide text-[var(--stamp-ink)] shadow-[2px_2px_0_var(--stamp-shadow)] tabular-nums">
-                {TOOLS.length} {t.home.statsTools}
-              </span>
-            </motion.div>
-
-            {/* Tight-Tracked Kinetic Display Typography */}
+            {/* Crisp Display Typography (No eyebrow, no copycat highlight box) */}
             {locale === 'en' ? (
-              <h1 className="font-display-tangled text-[clamp(2.25rem,5.4vw,3.95rem)] uppercase text-[var(--ink)]">
-                <motion.span
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: 0.04, ease: HERO_EASE }}
-                  className="block"
-                >
-                  EVERYTHING
-                </motion.span>
-                <motion.span
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: 0.1, ease: HERO_EASE }}
-                  className="block"
-                >
-                  YOU NEED.
-                </motion.span>
-                <motion.span
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.32, delay: 0.16, ease: HERO_EASE }}
-                  className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[clamp(1.65rem,3.6vw,2.65rem)]"
-                >
-                  <span>RIGHT IN YOUR</span>
-                  <motion.span
-                    initial={{ rotate: -2.6, scale: 0.94 }}
-                    animate={{ rotate: -1.5, scale: 1 }}
-                    whileHover={{ rotate: 0, scale: 1.05, y: -2 }}
-                    whileTap={{ scale: 0.96 }}
-                    transition={{ type: 'spring', stiffness: 440, damping: 22 }}
-                    className="kinetic-stamp cursor-default select-none"
-                  >
-                    BROWSER.
-                  </motion.span>
-                </motion.span>
-              </h1>
+              <motion.h1
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28, ease: HERO_EASE }}
+                className="font-display-tangled text-balance text-[clamp(2.35rem,5vw,3.9rem)] leading-[0.98] tracking-tight text-[var(--ink)]"
+              >
+                <span className="block">One private deck.</span>
+                <span className="mt-1 block text-[var(--brand)] tabular-nums">
+                  {TOOLS.length} local tools.
+                </span>
+              </motion.h1>
             ) : (
               <motion.h1
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.32, delay: 0.06, ease: HERO_EASE }}
-                className="font-display-tangled text-balance text-3xl text-[var(--ink)] sm:text-4xl lg:text-[46px]"
+                transition={{ duration: 0.28, ease: HERO_EASE }}
+                className="font-display-tangled text-balance text-3xl leading-[1.06] tracking-tight text-[var(--ink)] sm:text-4xl lg:text-[46px]"
               >
-                {t.home.heroTitle}{' '}
-                <motion.span
-                  initial={{ rotate: -2.4, scale: 0.94 }}
-                  animate={{ rotate: -1.5, scale: 1 }}
-                  whileHover={{ rotate: 0, scale: 1.05, y: -2 }}
-                  whileTap={{ scale: 0.96 }}
-                  transition={{ type: 'spring', stiffness: 440, damping: 22 }}
-                  className="kinetic-stamp mt-1 inline-block text-xl sm:text-2xl"
-                >
-                  {t.home.statsPrivacyValue}
-                </motion.span>
+                {t.home.heroTitle}
               </motion.h1>
             )}
 
             <motion.p
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 0.2, ease: HERO_EASE }}
+              transition={{ duration: 0.28, delay: 0.08, ease: HERO_EASE }}
               className="max-w-xl text-pretty text-sm leading-relaxed text-[var(--muted)] sm:text-[15px]"
             >
               {t.home.heroSubtitle}
             </motion.p>
 
-            {/* Interactive Action & Telemetry Strip */}
+            {/* Primary Workspace Actions */}
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 0.24, ease: HERO_EASE }}
-              className="flex flex-wrap items-center gap-2 pt-0.5 text-xs font-medium text-[var(--muted)]"
+              transition={{ duration: 0.28, delay: 0.14, ease: HERO_EASE }}
+              className="flex flex-wrap items-center gap-2 pt-0.5"
             >
               {onOpenDrawer && (
                 <motion.button
@@ -231,31 +180,48 @@ export function HomeView({
                   whileHover={{ y: -1 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={onOpenDrawer}
-                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--edge-strong)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink)] shadow-[var(--sh-sm)] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)]"
+                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--brand)] bg-[var(--brand)] px-3.5 text-xs font-semibold text-white shadow-[var(--sh-sm)] transition-colors hover:bg-[var(--brand-hover)]"
                 >
                   <PanelLeftOpen className="size-3.5" aria-hidden="true" />
                   <span>{pick('按分类浏览全部工具', 'Browse Categories')}</span>
                 </motion.button>
               )}
-              <div className="inline-flex items-center gap-1.5 rounded-md border border-[var(--edge)] bg-[var(--surface)] px-2.5 py-1.5">
-                <span className="font-mono font-semibold tabular-nums text-[var(--ink)]">
-                  {CATEGORIES.length}
-                </span>
-                <span>{t.home.statsCategories}</span>
-              </div>
-              <div className="inline-flex items-center gap-1.5 rounded-md border border-[var(--edge)] bg-[var(--surface)] px-2.5 py-1.5">
-                <span className="font-mono font-semibold tabular-nums text-[var(--ink)]">
-                  {t.home.statsPrivacyValue}
-                </span>
-                <span>{t.home.statsPrivacy}</span>
-              </div>
+              {(['pdf', 'images', 'developer', 'security'] as const).map((catId) => {
+                const cat = CATEGORIES.find((c) => c.id === catId);
+                if (!cat) return null;
+                const CatIcon = cat.icon;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => onSelectCategory(cat.id)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--edge)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] shadow-[var(--sh-sm)] transition-colors hover:border-[var(--edge-strong)] hover:bg-[var(--hover)]"
+                  >
+                    <CatIcon className="size-3.5 shrink-0" style={{ color: cat.colorVar }} aria-hidden="true" />
+                    <span>{t.categories[cat.id].name}</span>
+                  </button>
+                );
+              })}
             </motion.div>
+
+            {/* Compact Runtime Spec Strip */}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[var(--edge)] pt-3.5 font-mono text-[11px] text-[var(--muted)]">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[var(--ink)]">
+                <span className="size-1.5 rounded-full bg-[var(--success)]" aria-hidden="true" />
+                <span>{t.nav.localBadge}</span>
+              </span>
+              <span className="tabular-nums">
+                {CATEGORIES.length} {t.home.statsCategories}
+              </span>
+              <span>Web Crypto · Canvas · WASM</span>
+              <span>Offline PWA</span>
+            </div>
           </div>
 
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.34, delay: 0.14, ease: HERO_EASE }}
+            transition={{ duration: 0.3, delay: 0.1, ease: HERO_EASE }}
             className="lg:col-span-5"
           >
             <UniversalDropzone onOpenTool={onSelectTool} />
