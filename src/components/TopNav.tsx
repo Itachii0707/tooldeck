@@ -179,11 +179,11 @@ export function TopNav({
           type="button"
           onClick={onOpenSearch}
           aria-label={t.nav.searchPlaceholder}
-          className="ms-auto flex size-9 shrink-0 items-center justify-center rounded-lg border border-[var(--edge-strong)] bg-[var(--surface)] text-xs text-[var(--muted)] shadow-[var(--sh-sm)] transition-colors hover:border-[var(--ink-3)] hover:text-[var(--ink)] sm:h-9 sm:w-auto sm:min-w-0 sm:flex-1 sm:justify-start sm:gap-2 sm:px-2.5 sm:text-start sm:max-w-[220px] md:max-w-[165px] lg:ms-2 lg:max-w-xs"
+          className="ms-auto flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--edge-strong)] bg-[var(--surface)] text-xs text-[var(--muted)] shadow-[var(--sh-sm)] transition-colors hover:border-[var(--ink-3)] hover:text-[var(--ink)] sm:h-9 sm:w-auto sm:min-w-0 sm:flex-1 sm:justify-start sm:gap-2 sm:px-2.5 sm:text-start sm:max-w-[220px] md:size-9 md:flex-none md:justify-center md:px-0 lg:ms-2 lg:w-auto lg:flex-1 lg:justify-start lg:px-2.5 lg:max-w-xs"
         >
-          <Search className="size-4 shrink-0 text-[var(--muted)] sm:size-3.5" aria-hidden="true" />
-          <span className="hidden min-w-0 flex-1 truncate sm:inline">{t.nav.searchPlaceholder}</span>
-          <kbd className="hidden shrink-0 rounded border border-[var(--edge)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--muted)] sm:inline-block">
+          <Search className="size-4 shrink-0 text-[var(--muted)] sm:size-3.5 md:size-4 lg:size-3.5" aria-hidden="true" />
+          <span className="hidden min-w-0 flex-1 truncate sm:inline md:hidden lg:inline">{t.nav.searchPlaceholder}</span>
+          <kbd className="hidden shrink-0 rounded border border-[var(--edge)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--muted)] sm:inline-block md:hidden lg:inline-block">
             {t.nav.searchShortcut}
           </kbd>
         </button>

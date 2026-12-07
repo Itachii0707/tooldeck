@@ -213,7 +213,7 @@ export function ToolShell({
 
       {/* Related Tools Quick-Switcher */}
       {related.length > 0 && (
-        <div className="td-card-flat flex items-center gap-2 overflow-x-auto no-scrollbar px-4 py-3 sm:flex-wrap">
+        <div className="td-card-flat flex flex-wrap items-center gap-2 px-4 py-3">
           <span className="td-label shrink-0 me-1">{t.home.relatedTools}</span>
           {related.map((rel) => {
             const RelIcon = rel.icon;
@@ -222,10 +222,10 @@ export function ToolShell({
                 key={rel.id}
                 type="button"
                 onClick={() => onSelectTool(rel.id)}
-                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--edge)] bg-[var(--surface-2)] px-2.5 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--edge-strong)] hover:bg-[var(--hover)]"
+                className="inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-lg border border-[var(--edge)] bg-[var(--surface-2)] px-2.5 py-1 text-start text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--edge-strong)] hover:bg-[var(--hover)]"
               >
-                <RelIcon className="size-3.5 text-[var(--muted)]" aria-hidden="true" />
-                <span>{getToolCopy(t, rel).title}</span>
+                <RelIcon className="size-3.5 shrink-0 text-[var(--muted)]" aria-hidden="true" />
+                <span className="truncate">{getToolCopy(t, rel).title}</span>
               </button>
             );
           })}
