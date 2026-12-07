@@ -169,7 +169,7 @@ html[data-theme="dark"] {
 html,
 body,
 #root {
-  min-height: 100%;
+  min-height: 100dvh;
 }
 
 body {
@@ -180,6 +180,7 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
@@ -222,6 +223,8 @@ select:focus-visible,
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -260,7 +263,7 @@ select:focus-visible,
     line-height: 0.92;
   }
 
-  /* Polished Product Cards (hover elevation gated to pointer devices) */
+  /* Polished Product Cards (hover elevation gated to pointer devices + off-screen skip paint) */
   .card {
     border: 1px solid var(--edge);
     border-radius: var(--r);
@@ -268,6 +271,9 @@ select:focus-visible,
     background: var(--surface);
     color: var(--muted);
     box-shadow: var(--sh-sm);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 168px;
+    touch-action: manipulation;
     transition: border-color 160ms ease-out, box-shadow 160ms ease-out, transform 160ms ease-out;
   }
 
@@ -354,6 +360,7 @@ select:focus-visible,
     cursor: pointer;
     white-space: nowrap;
     user-select: none;
+    touch-action: manipulation;
     transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out,
       transform 100ms ease-out;
   }
@@ -468,6 +475,10 @@ select:focus-visible,
     .td-select {
       min-height: 44px;
       font-size: 16px;
+    }
+    input[type="range"] {
+      height: 28px;
+      cursor: pointer;
     }
   }
 }

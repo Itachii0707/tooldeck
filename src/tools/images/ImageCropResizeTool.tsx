@@ -137,12 +137,12 @@ export default function ImageCropResizeTool() {
       ctx.stroke();
     }
 
-    // Corner SE resize handle
+    // Corner SE resize handle (sized for comfortable finger & pointer hit)
     ctx.fillStyle = '#2563eb';
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
-    ctx.fillRect(rx + rw - 10, ry + rh - 10, 14, 14);
-    ctx.strokeRect(rx + rw - 10, ry + rh - 10, 14, 14);
+    ctx.lineWidth = 2.5;
+    ctx.fillRect(rx + rw - 18, ry + rh - 18, 22, 22);
+    ctx.strokeRect(rx + rw - 18, ry + rh - 18, 22, 22);
   }, [img, crop]);
 
   const toNorm = (e: PointerEvent<HTMLCanvasElement>) => {
@@ -157,7 +157,8 @@ export default function ImageCropResizeTool() {
     if (!img) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const pt = toNorm(e);
-    const nearSe = Math.abs(pt.x - (crop.x + crop.w)) < 0.05 && Math.abs(pt.y - (crop.y + crop.h)) < 0.06;
+    const touchMargin = e.pointerType === 'touch' ? 0.1 : 0.06;
+    const nearSe = Math.abs(pt.x - (crop.x + crop.w)) < touchMargin && Math.abs(pt.y - (crop.y + crop.h)) < touchMargin;
     const inside =
       pt.x >= crop.x && pt.x <= crop.x + crop.w && pt.y >= crop.y && pt.y <= crop.y + crop.h;
 

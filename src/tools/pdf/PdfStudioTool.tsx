@@ -808,7 +808,7 @@ export default function PdfStudioTool({ toolId }: { toolId?: string }) {
           </div>
 
           {/* Interactive PDF Canvas Stage */}
-          <div className="flex justify-center overflow-auto rounded-xl border border-[var(--edge)] bg-zinc-200/60 p-3 dark:bg-zinc-900/60">
+          <div className="flex justify-center overflow-auto rounded-xl border border-[var(--edge)] bg-zinc-200/60 px-4 py-4 dark:bg-zinc-900/60">
             <div className="relative inline-block shadow-lg">
               <canvas ref={pageCanvasRef} className="block max-w-full rounded bg-white" />
               <canvas

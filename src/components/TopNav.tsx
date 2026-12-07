@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { LOCALES, SUPPORTED_LOCALES, useI18n } from '../i18n';
 import type { ThemeMode } from '../hooks/usePreferences';
+import { TOOLS } from '../tools/registry';
 import type { CategoryId } from '../types/tool';
 import { BrandMark } from './BrandMark';
 
@@ -217,8 +218,8 @@ export function TopNav({
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">
                     {pick(
-                      '所有计算均通过浏览器内置 Web Crypto、HTML5 Canvas 与内存完成，零服务器上传。',
-                      'All 592 tools run locally inside browser memory via Web Crypto, HTML5 Canvas, and File APIs. Zero uploads.',
+                      `所有 ${TOOLS.length} 个工具均通过浏览器内置 Web Crypto、HTML5 Canvas 与内存运行，零文件上传。`,
+                      `All ${TOOLS.length} tools run locally inside browser memory via Web Crypto, HTML5 Canvas, and File APIs. Zero uploads.`,
                     )}
                   </p>
                   <div className="mt-3 grid grid-cols-2 gap-1.5 font-mono text-[11px] text-[var(--ink)]">

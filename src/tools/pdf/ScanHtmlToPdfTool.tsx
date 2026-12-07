@@ -233,7 +233,7 @@ export default function ScanHtmlToPdfTool({ toolId }: { toolId?: string }) {
             title="HTML to PDF Preview"
             sandbox="allow-same-origin allow-modals"
             srcDoc={html}
-            className="h-[440px] w-full rounded-xl border border-[var(--edge)] bg-white"
+            className="h-72 w-full rounded-xl border border-[var(--edge)] bg-white sm:h-[440px]"
           />
         </div>
       </div>

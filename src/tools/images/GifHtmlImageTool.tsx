@@ -155,7 +155,7 @@ export default function GifHtmlImageTool({ toolId }: { toolId?: string }) {
           <textarea rows={14} value={html} onChange={(e) => setHtml(e.target.value)} className="td-textarea font-mono text-xs" />
           <div className="td-card-flat overflow-auto p-3">
             <div className="td-label mb-2">Live Preview</div>
-            <iframe title="HTML to Image Preview" sandbox="" srcDoc={html} className="h-[340px] w-full rounded border border-[var(--edge)] bg-white" />
+            <iframe title="HTML to Image Preview" sandbox="" srcDoc={html} className="h-64 w-full rounded border border-[var(--edge)] bg-white sm:h-[340px]" />
             {outPngUrl && outPngBlob && (
               <div className="mt-3 font-mono text-xs text-[var(--success)]">
                 Rendered crisp image ({formatBytes(outPngBlob.size)})

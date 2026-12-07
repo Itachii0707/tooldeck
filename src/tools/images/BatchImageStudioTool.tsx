@@ -373,7 +373,7 @@ export default function BatchImageStudioTool({ toolId }: { toolId?: string }) {
           </div>
 
           {/* Interactive Before/After Comparison Slider on First Result */}
-          <div className="td-card-flat space-y-2 p-3.5">
+          <div className="td-card-flat space-y-2.5 p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="td-label">{pick('前后对比滑块 (左: 原图 / 右: 处理后)', 'Before / After Split Preview')}</span>
               <input
@@ -382,17 +382,30 @@ export default function BatchImageStudioTool({ toolId }: { toolId?: string }) {
                 max={95}
                 value={compareSplit}
                 onChange={(e) => setCompareSplit(Number(e.target.value))}
-                className="w-40 accent-[var(--brand)]"
+                className="w-full accent-[var(--brand)] sm:w-44"
               />
             </div>
-            <div className="relative mx-auto max-h-72 w-fit overflow-hidden rounded-lg border border-[var(--edge)]">
-              <img src={items[0].outUrl} alt="After" className="block max-h-72 object-contain" />
+            <div
+              onPointerMove={(e) => {
+                if (e.buttons !== 1 && e.pointerType === 'mouse') return;
+                const r = e.currentTarget.getBoundingClientRect();
+                const pct = Math.max(5, Math.min(95, Math.round(((e.clientX - r.left) / r.width) * 100)));
+                setCompareSplit(pct);
+              }}
+              className="relative mx-auto w-full max-w-md touch-none select-none overflow-hidden rounded-lg border border-[var(--edge)] bg-[var(--surface)]"
+            >
+              <img src={items[0].outUrl} alt="After" className="block max-h-72 w-full object-contain" />
+              <img
+                src={items[0].origUrl}
+                alt="Before"
+                style={{ clipPath: `inset(0 ${100 - compareSplit}% 0 0)` }}
+                className="pointer-events-none absolute inset-0 block h-full w-full object-contain"
+              />
               <div
-                style={{ width: `${compareSplit}%` }}
-                className="absolute inset-y-0 left-0 overflow-hidden border-r-2 border-[var(--brand)]"
-              >
-                <img src={items[0].origUrl} alt="Before" className="block h-full max-w-none object-contain" />
-              </div>
+                style={{ left: `${compareSplit}%` }}
+                className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-[var(--brand)] shadow-sm"
+                aria-hidden="true"
+              />
             </div>
           </div>
 
