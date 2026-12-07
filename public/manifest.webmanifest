@@ -1,0 +1,16 @@
+{
+  "name": "ToolDeck",
+  "short_name": "ToolDeck",
+  "description": "590+ privacy-first browser utilities. 100% local processing, zero uploads.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

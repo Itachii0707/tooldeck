@@ -1,0 +1,636 @@
+import { useEffect, useMemo, useState } from 'react';
+import { motion } from 'motion/react';
+import {
+  ArrowUpRight,
+  LayoutGrid,
+  List,
+  PanelLeftOpen,
+  Search,
+  Star,
+  Trash2,
+  X,
+} from 'lucide-react';
+import { getToolCopy, useI18n } from '../i18n';
+import { filterTools } from '../lib/search';
+import { CATEGORIES, TOOLS, getToolById } from '../tools/registry';
+import type { CategoryId, ToolDefinition } from '../types/tool';
+import { BrandMark } from './BrandMark';
+import { UniversalDropzone } from './UniversalDropzone';
+
+interface HomeViewProps {
+  mode: 'home' | 'category' | 'favorites' | 'recent';
+  selectedCategory?: CategoryId;
+  favorites: string[];
+  recent: string[];
+  onSelectTool: (toolId: string) => void;
+  onToggleFavorite: (toolId: string) => void;
+  onSelectCategory: (category?: CategoryId) => void;
+  onClearRecent: () => void;
+  onOpenDrawer?: () => void;
+}
+
+const CATEGORY_COLOR_MAP = new Map(CATEGORIES.map((c) => [c.id, c.colorVar]));
+
+const HERO_EASE = [0.16, 1, 0.3, 1] as const;
+
+export function HomeView({
+  mode,
+  selectedCategory,
+  favorites,
+  recent,
+  onSelectTool,
+  onToggleFavorite,
+  onSelectCategory,
+  onClearRecent,
+  onOpenDrawer,
+}: HomeViewProps) {
+  const { locale, t, pick } = useI18n();
+  const [query, setQuery] = useState('');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [visibleLimit, setVisibleLimit] = useState(48);
+
+  useEffect(() => {
+    setVisibleLimit(48);
+  }, [mode, selectedCategory, query]);
+
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<CategoryId, number>();
+    for (const tool of TOOLS) {
+      counts.set(tool.category, (counts.get(tool.category) ?? 0) + 1);
+    }
+    return counts;
+  }, []);
+
+  const visibleTools = useMemo(() => {
+    let base: ToolDefinition[];
+    if (mode === 'favorites') {
+      base = favorites
+        .map((id) => getToolById(id))
+        .filter((x): x is ToolDefinition => Boolean(x));
+    } else if (mode === 'recent') {
+      base = recent
+        .map((id) => getToolById(id))
+        .filter((x): x is ToolDefinition => Boolean(x));
+    } else if (selectedCategory) {
+      base = TOOLS.filter((tool) => tool.category === selectedCategory);
+    } else {
+      base = TOOLS;
+    }
+
+    if (!query.trim()) return base;
+    const matchedIds = new Set(filterTools(base, query).map((item) => item.id));
+    return base.filter((tool) => matchedIds.has(tool.id));
+  }, [mode, favorites, recent, selectedCategory, query]);
+
+  const displayedTools = useMemo(
+    () => visibleTools.slice(0, visibleLimit),
+    [visibleTools, visibleLimit],
+  );
+
+  const quickChips = useMemo(() => {
+    const ids = favorites.length > 0 ? favorites.slice(0, 6) : recent.slice(0, 6);
+    return ids
+      .map((id) => getToolById(id))
+      .filter((x): x is ToolDefinition => Boolean(x));
+  }, [favorites, recent]);
+
+  return (
+    <div className="mx-auto w-full max-w-6xl px-3 sm:px-6 lg:px-8">
+      {/* Kinetic Hero + Smart Dropzone */}
+      {mode === 'home' && !selectedCategory && !query && (
+        <section className="grid items-center gap-6 py-6 sm:gap-8 sm:py-10 lg:grid-cols-12 lg:py-12">
+          <div className="space-y-5 lg:col-span-7">
+            {/* Status Bar + Tilted Spec Pill */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.28, ease: HERO_EASE }}
+              className="flex flex-wrap items-center gap-2.5"
+            >
+              <span className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
+                <span className="size-2 rounded-full bg-[var(--success)]" aria-hidden="true" />
+                <span>TOOLDECK · {t.nav.localBadge}</span>
+              </span>
+              <span className="inline-flex items-center rounded-full border border-[var(--stamp-border)] bg-[var(--stamp-bg)] px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wide text-[var(--stamp-ink)] shadow-[2px_2px_0_var(--stamp-shadow)] tabular-nums">
+                {TOOLS.length} {t.home.statsTools}
+              </span>
+            </motion.div>
+
+            {/* Tight-Tracked Kinetic Display Typography */}
+            {locale === 'en' ? (
+              <h1 className="font-display-tangled text-[clamp(2.25rem,5.4vw,3.95rem)] uppercase text-[var(--ink)]">
+                <motion.span
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: 0.04, ease: HERO_EASE }}
+                  className="block"
+                >
+                  EVERYTHING
+                </motion.span>
+                <motion.span
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: 0.1, ease: HERO_EASE }}
+                  className="block"
+                >
+                  YOU NEED.
+                </motion.span>
+                <motion.span
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.32, delay: 0.16, ease: HERO_EASE }}
+                  className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[clamp(1.65rem,3.6vw,2.65rem)]"
+                >
+                  <span>RIGHT IN YOUR</span>
+                  <motion.span
+                    initial={{ rotate: -2.6, scale: 0.94 }}
+                    animate={{ rotate: -1.5, scale: 1 }}
+                    whileHover={{ rotate: 0, scale: 1.05, y: -2 }}
+                    whileTap={{ scale: 0.96 }}
+                    transition={{ type: 'spring', stiffness: 440, damping: 22 }}
+                    className="kinetic-stamp cursor-default select-none"
+                  >
+                    BROWSER.
+                  </motion.span>
+                </motion.span>
+              </h1>
+            ) : (
+              <motion.h1
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.32, delay: 0.06, ease: HERO_EASE }}
+                className="font-display-tangled text-balance text-3xl text-[var(--ink)] sm:text-4xl lg:text-[46px]"
+              >
+                {t.home.heroTitle}{' '}
+                <motion.span
+                  initial={{ rotate: -2.4, scale: 0.94 }}
+                  animate={{ rotate: -1.5, scale: 1 }}
+                  whileHover={{ rotate: 0, scale: 1.05, y: -2 }}
+                  whileTap={{ scale: 0.96 }}
+                  transition={{ type: 'spring', stiffness: 440, damping: 22 }}
+                  className="kinetic-stamp mt-1 inline-block text-xl sm:text-2xl"
+                >
+                  {t.home.statsPrivacyValue}
+                </motion.span>
+              </motion.h1>
+            )}
+
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: 0.2, ease: HERO_EASE }}
+              className="max-w-xl text-pretty text-sm leading-relaxed text-[var(--muted)] sm:text-[15px]"
+            >
+              {t.home.heroSubtitle}
+            </motion.p>
+
+            {/* Interactive Action & Telemetry Strip */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: 0.24, ease: HERO_EASE }}
+              className="flex flex-wrap items-center gap-2 pt-0.5 text-xs font-medium text-[var(--muted)]"
+            >
+              {onOpenDrawer && (
+                <motion.button
+                  type="button"
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.97 }}
+                  onClick={onOpenDrawer}
+                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-[var(--edge-strong)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ink)] shadow-[var(--sh-sm)] transition-colors hover:border-[var(--brand)] hover:text-[var(--brand)]"
+                >
+                  <PanelLeftOpen className="size-3.5" aria-hidden="true" />
+                  <span>{pick('按分类浏览全部工具', 'Browse Categories')}</span>
+                </motion.button>
+              )}
+              <div className="inline-flex items-center gap-1.5 rounded-md border border-[var(--edge)] bg-[var(--surface)] px-2.5 py-1.5">
+                <span className="font-mono font-semibold tabular-nums text-[var(--ink)]">
+                  {CATEGORIES.length}
+                </span>
+                <span>{t.home.statsCategories}</span>
+              </div>
+              <div className="inline-flex items-center gap-1.5 rounded-md border border-[var(--edge)] bg-[var(--surface)] px-2.5 py-1.5">
+                <span className="font-mono font-semibold tabular-nums text-[var(--ink)]">
+                  {t.home.statsPrivacyValue}
+                </span>
+                <span>{t.home.statsPrivacy}</span>
+              </div>
+            </motion.div>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.34, delay: 0.14, ease: HERO_EASE }}
+            className="lg:col-span-5"
+          >
+            <UniversalDropzone onOpenTool={onSelectTool} />
+          </motion.div>
+        </section>
+      )}
+
+      {/* Quick-Launch Favorites / Recent Strip */}
+      {mode === 'home' && !selectedCategory && !query && quickChips.length > 0 && (
+        <section className="mb-5 flex items-center gap-2 overflow-x-auto no-scrollbar rounded-xl border border-[var(--edge)] bg-[var(--surface)] px-3 py-2.5 shadow-[var(--sh-sm)]">
+          <span className="td-label shrink-0 pe-1">
+            {favorites.length > 0 ? t.home.favoritesTitle : t.home.recentTitle}
+          </span>
+          {quickChips.map((tool) => {
+            const Icon = tool.icon;
+            return (
+              <button
+                key={tool.id}
+                type="button"
+                onClick={() => onSelectTool(tool.id)}
+                className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--edge)] bg-[var(--surface-2)] px-2.5 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--edge-strong)] hover:bg-[var(--hover)]"
+              >
+                <Icon className="size-3.5 text-[var(--muted)]" aria-hidden="true" />
+                <span>{getToolCopy(t, tool).title}</span>
+              </button>
+            );
+          })}
+        </section>
+      )}
+
+      {/* Section Header for Favorites / Recent / Category */}
+      {(mode === 'favorites' || mode === 'recent' || selectedCategory) && (
+        <section className="flex flex-wrap items-end justify-between gap-4 py-6 sm:py-8">
+          <div>
+            <h1 className="font-display-tangled text-2xl text-[var(--ink)] sm:text-3xl">
+              {mode === 'favorites'
+                ? t.home.favoritesTitle
+                : mode === 'recent'
+                  ? t.home.recentTitle
+                  : selectedCategory
+                    ? t.categories[selectedCategory].name
+                    : t.nav.allTools}
+            </h1>
+            {selectedCategory && (
+              <p className="mt-2 text-sm text-[var(--muted)]">
+                {t.categories[selectedCategory].description}
+              </p>
+            )}
+          </div>
+          {mode === 'recent' && recent.length > 0 && (
+            <button type="button" onClick={onClearRecent} className="td-btn">
+              <Trash2 className="size-3.5" aria-hidden="true" />
+              <span>{t.home.clearRecent}</span>
+            </button>
+          )}
+        </section>
+      )}
+
+      {/* Catalog Filter & Directory Section */}
+      <section className="space-y-5 border-t border-[var(--edge)] py-6 sm:py-8">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+          {/* Category Rail with staggered slide-in + kinetic layoutId active indicator */}
+          {mode !== 'favorites' && mode !== 'recent' && (
+            <motion.div
+              initial={{ opacity: 0, x: -16 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3, ease: HERO_EASE }}
+              className="-mx-3 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto no-scrollbar px-3 pb-1 sm:mx-0 sm:px-0 md:flex-wrap md:overflow-visible md:pb-0"
+            >
+              <motion.button
+                type="button"
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.96 }}
+                onClick={() => onSelectCategory(undefined)}
+                className={`relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors ${
+                  !selectedCategory
+                    ? 'border-[var(--brand)] text-white'
+                    : 'border-[var(--edge)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--edge-strong)] hover:bg-[var(--hover)]'
+                }`}
+              >
+                {!selectedCategory && (
+                  <motion.span
+                    layoutId="categoryFilterPill"
+                    transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                    className="absolute inset-0 rounded-[7px] bg-[var(--brand)] shadow-[var(--sh-sm)]"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10">{t.home.allCategoryFilter}</span>
+                <span className="relative z-10 font-mono text-[11px] tabular-nums opacity-85">
+                  {TOOLS.length}
+                </span>
+              </motion.button>
+
+              {CATEGORIES.map((cat, idx) => {
+                const active = selectedCategory === cat.id;
+                const count = categoryCounts.get(cat.id) ?? 0;
+                return (
+                  <motion.button
+                    key={cat.id}
+                    type="button"
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{
+                      duration: 0.24,
+                      delay: Math.min(idx * 0.02, 0.24),
+                      ease: HERO_EASE,
+                    }}
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.96 }}
+                    onClick={() => onSelectCategory(active ? undefined : cat.id)}
+                    className={`relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors ${
+                      active
+                        ? 'border-[var(--brand)] text-white'
+                        : 'border-[var(--edge)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--edge-strong)] hover:bg-[var(--hover)]'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="categoryFilterPill"
+                        transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                        className="absolute inset-0 rounded-[7px] bg-[var(--brand)] shadow-[var(--sh-sm)]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span
+                      className="relative z-10 size-1.5 rounded-full"
+                      style={{ backgroundColor: active ? '#ffffff' : cat.colorVar }}
+                      aria-hidden="true"
+                    />
+                    <span className="relative z-10">{t.categories[cat.id].name}</span>
+                    <span className="relative z-10 font-mono text-[11px] tabular-nums opacity-80">
+                      {count}
+                    </span>
+                  </motion.button>
+                );
+              })}
+            </motion.div>
+          )}
+
+          {/* Inline Filter Input + View Mode Switch */}
+          <div className="flex shrink-0 items-center gap-2 lg:ms-auto">
+            <div className="relative min-w-0 flex-1 sm:w-64">
+              <Search
+                className="pointer-events-none absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-[var(--muted)]"
+                aria-hidden="true"
+              />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t.home.inlineFilterPlaceholder}
+                className="td-input h-9 ps-9 pe-8 text-xs"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  aria-label={t.common.clear}
+                  className="absolute end-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded text-[var(--muted)] hover:text-[var(--ink)]"
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex shrink-0 items-center rounded-lg border border-[var(--edge)] bg-[var(--surface-2)] p-0.5">
+              <button
+                type="button"
+                onClick={() => setViewMode('grid')}
+                aria-label={pick('网格视图', 'Grid view')}
+                className={`inline-flex size-8 items-center justify-center rounded-md transition-colors ${
+                  viewMode === 'grid'
+                    ? 'bg-[var(--surface)] text-[var(--ink)] shadow-[var(--sh-sm)]'
+                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                <LayoutGrid className="size-3.5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('list')}
+                aria-label={pick('列表视图', 'List view')}
+                className={`inline-flex size-8 items-center justify-center rounded-md transition-colors ${
+                  viewMode === 'list'
+                    ? 'bg-[var(--surface)] text-[var(--ink)] shadow-[var(--sh-sm)]'
+                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                <List className="size-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Empty State */}
+        {visibleTools.length === 0 ? (
+          <div className="td-card flex flex-col items-center justify-center px-6 py-16 text-center">
+            <p className="text-base font-semibold text-[var(--ink)]">
+              {mode === 'favorites'
+                ? t.home.emptyFavorites
+                : mode === 'recent'
+                  ? t.home.emptyRecent
+                  : t.home.emptySearchTitle}
+            </p>
+            <p className="mt-1.5 max-w-md text-xs text-[var(--muted)]">
+              {t.home.emptySearchDesc}
+            </p>
+            {(query || selectedCategory || mode !== 'home') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  onSelectCategory(undefined);
+                }}
+                className="button mt-5"
+              >
+                {t.home.allCategoryFilter}
+              </button>
+            )}
+          </div>
+        ) : viewMode === 'grid' ? (
+          <motion.div
+            key={`grid-${mode}-${selectedCategory ?? 'all'}`}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.18, ease: HERO_EASE }}
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            {displayedTools.map((tool) => {
+              const Icon = tool.icon;
+              const meta = getToolCopy(t, tool);
+              const isFav = favorites.includes(tool.id);
+              const catColor = CATEGORY_COLOR_MAP.get(tool.category) ?? 'var(--brand)';
+
+              return (
+                <motion.div
+                  key={tool.id}
+                  whileTap={{ scale: 0.99 }}
+                  className="card group relative flex flex-col justify-between gap-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onSelectTool(tool.id)}
+                      className="flex min-w-0 items-center gap-2.5 text-start"
+                    >
+                      <span
+                        className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-[var(--edge)]"
+                        style={{
+                          backgroundColor: `color-mix(in srgb, ${catColor} 12%, transparent)`,
+                          color: catColor,
+                        }}
+                      >
+                        <Icon className="size-[18px]" aria-hidden="true" />
+                      </span>
+                      <span className="inline-block truncate rounded bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wide text-[var(--muted)]">
+                        {t.categories[tool.category].name}
+                      </span>
+                    </button>
+
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.8 }}
+                      animate={isFav ? { scale: [1, 1.24, 1], rotate: [0, -10, 0] } : { scale: 1, rotate: 0 }}
+                      transition={{ duration: 0.24 }}
+                      onClick={() => onToggleFavorite(tool.id)}
+                      aria-label={isFav ? t.common.removeFavorite : t.common.addFavorite}
+                      className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-[var(--muted)] transition-colors hover:bg-[var(--hover)] hover:text-[var(--ink)]"
+                    >
+                      <Star
+                        className={`size-4 ${isFav ? 'fill-current text-[var(--yellow)]' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </motion.button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onSelectTool(tool.id)}
+                    className="flex flex-1 flex-col justify-between gap-2.5 text-start"
+                  >
+                    <div>
+                      <h3 className="text-[15px] font-semibold leading-snug tracking-tight text-[var(--ink)] group-hover:text-[var(--brand)]">
+                        {meta.title}
+                      </h3>
+                      <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-[var(--muted)]">
+                        {meta.summary}
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-between pt-1 text-xs font-medium text-[var(--muted)] group-hover:text-[var(--brand)]">
+                      <span>{pick('打开工具', 'Open tool')}</span>
+                      <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                    </div>
+                  </button>
+                </motion.div>
+              );
+            })}
+          </motion.div>
+        ) : (
+          <motion.div
+            key={`list-${mode}-${selectedCategory ?? 'all'}`}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.18, ease: HERO_EASE }}
+            className="td-card divide-y divide-[var(--edge)] overflow-hidden"
+          >
+            {displayedTools.map((tool) => {
+              const Icon = tool.icon;
+              const meta = getToolCopy(t, tool);
+              const isFav = favorites.includes(tool.id);
+              const catColor = CATEGORY_COLOR_MAP.get(tool.category) ?? 'var(--brand)';
+
+              return (
+                <div
+                  key={tool.id}
+                  className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-[var(--hover)]"
+                >
+                  <button
+                    type="button"
+                    onClick={() => onSelectTool(tool.id)}
+                    className="flex min-w-0 flex-1 items-center gap-3.5 text-start"
+                  >
+                    <span
+                      className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-[var(--edge)]"
+                      style={{
+                        backgroundColor: `color-mix(in srgb, ${catColor} 12%, transparent)`,
+                        color: catColor,
+                      }}
+                    >
+                      <Icon className="size-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="truncate text-sm font-semibold text-[var(--ink)]">
+                          {meta.title}
+                        </span>
+                        <span className="hidden shrink-0 rounded bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase text-[var(--muted)] sm:inline-flex">
+                          {t.categories[tool.category].name}
+                        </span>
+                      </div>
+                      <p className="truncate text-xs text-[var(--muted)]">{meta.summary}</p>
+                    </div>
+                  </button>
+
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.8 }}
+                    animate={isFav ? { scale: [1, 1.24, 1], rotate: [0, -10, 0] } : { scale: 1, rotate: 0 }}
+                    transition={{ duration: 0.24 }}
+                    onClick={() => onToggleFavorite(tool.id)}
+                    aria-label={isFav ? t.common.removeFavorite : t.common.addFavorite}
+                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
+                  >
+                    <Star
+                      className={`size-4 ${isFav ? 'fill-current text-[var(--yellow)]' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </motion.button>
+                </div>
+              );
+            })}
+          </motion.div>
+        )}
+
+        {visibleTools.length > displayedTools.length && (
+          <div className="td-card flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+            <span className="font-mono text-xs text-[var(--muted)] tabular-nums">
+              {pick(
+                `已显示 ${displayedTools.length} / ${visibleTools.length} 个工具`,
+                `Showing ${displayedTools.length} of ${visibleTools.length} tools`,
+              )}
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setVisibleLimit((prev) => prev + 72)}
+                className="td-btn td-btn-primary"
+              >
+                {pick(
+                  `加载更多 (+${Math.min(72, visibleTools.length - displayedTools.length)})`,
+                  `Load +${Math.min(72, visibleTools.length - displayedTools.length)} more`,
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibleLimit(visibleTools.length)}
+                className="td-btn"
+              >
+                {pick(`显示全部 (${visibleTools.length})`, `Show all (${visibleTools.length})`)}
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Clean Footer */}
+      <footer className="flex flex-col items-start justify-between gap-3 border-t border-[var(--edge)] py-7 text-xs text-[var(--muted)] sm:flex-row sm:items-center">
+        <div className="flex items-center gap-2.5">
+          <BrandMark size={20} />
+          <span className="font-semibold text-[var(--ink)]">ToolDeck</span>
+          <span aria-hidden="true">·</span>
+          <span>{t.home.footerNote}</span>
+        </div>
+        <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] text-[var(--ink)]">
+          <span className="size-2 rounded-full bg-[var(--success)]" aria-hidden="true" />
+          <span>{t.nav.localBadge}</span>
+        </div>
+      </footer>
+    </div>
+  );
+}
