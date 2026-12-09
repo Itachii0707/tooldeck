@@ -127,7 +127,12 @@ describe('calculator catalog', () => {
 
       expect(results.length, spec.id).toBeGreaterThan(0);
       expect(
-        results.every((result) => result.label.trim() && result.value != null),
+        results.every(
+          (result) =>
+            result.label.trim() &&
+            result.value != null &&
+            !/^(?:NaN|[-+]?Infinity|undefined|null)$/i.test(String(result.value).trim()),
+        ),
         spec.id,
       ).toBe(true);
     }
@@ -196,6 +201,12 @@ describe('color, cron, diff, text, ranges & magic bytes', () => {
     expect(CATEGORIES).toHaveLength(12);
     expect(TOOLS.length).toBeGreaterThanOrEqual(690);
     expect(new Set(TOOLS.map((t) => t.id)).size).toBe(TOOLS.length);
+
+    for (const tool of TOOLS) {
+      expect(tool.id, `${tool.id} route`).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+      expect(tool.keywords.some((keyword) => keyword.trim()), `${tool.id} search keywords`).toBe(true);
+      expect(CATEGORIES.some((category) => category.id === tool.category), `${tool.id} category`).toBe(true);
+    }
 
     for (const cat of CATEGORIES) {
       expect(TOOLS.filter((t) => t.category === cat.id).length).toBeGreaterThan(0);
