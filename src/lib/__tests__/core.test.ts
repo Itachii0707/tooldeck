@@ -14,6 +14,7 @@ import { aesGcmDecrypt, aesGcmEncrypt, generatePassword, generateUlid, generateU
 import { contrastRatio, hexToRgb, hslToRgb, rgbToHex, rgbToHsl } from '../color';
 import { getNextCronRuns, parseCronExpression } from '../cron';
 import { detectDroppedFile, detectPastedText } from '../drop-router';
+import { matchesFileAccept } from '../file-accept';
 import { parsePageRanges } from '../format';
 import { jsonToTypeScript } from '../json-to-ts';
 import { detectFileSignature, formatHexDump } from '../magic-bytes';
@@ -74,6 +75,16 @@ describe('codecs', () => {
     expect(cases.camelCase).toBe('tooldeckMultiLangTool');
     expect(cases.snake_case).toBe('tooldeck_multi_lang_tool');
     expect(cases['kebab-case']).toBe('tooldeck-multi-lang-tool');
+  });
+});
+
+describe('file type acceptance', () => {
+  it('matches MIME wildcards, exact MIME types, and case-insensitive extensions', () => {
+    expect(matchesFileAccept(new File([], 'photo.png', { type: 'image/png' }), 'image/*')).toBe(true);
+    expect(matchesFileAccept(new File([], 'report.pdf'), 'application/pdf,.pdf')).toBe(true);
+    expect(matchesFileAccept(new File([], 'report', { type: 'application/pdf' }), '.pdf,application/pdf')).toBe(true);
+    expect(matchesFileAccept(new File([], 'notes.txt', { type: 'text/plain' }), 'application/pdf,.pdf')).toBe(false);
+    expect(matchesFileAccept(new File([], 'notes.txt'), '  ')).toBe(true);
   });
 });
 
