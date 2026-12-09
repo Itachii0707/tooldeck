@@ -10,9 +10,9 @@ import {
   X,
 } from 'lucide-react';
 import { getToolCopy, useI18n } from '../i18n';
-import { filterTools } from '../lib/search';
 import { CATEGORIES, TOOLS } from '../tools/registry';
 import type { CategoryId } from '../types/tool';
+import { useToolSearch } from '../hooks/useToolSearch';
 import type { ActiveRoute } from './TopNav';
 import { BrandMark } from './BrandMark';
 
@@ -36,6 +36,8 @@ export function CategoryDrawer({
   const { t, pick } = useI18n();
   const [sidebarQuery, setSidebarQuery] = useState('');
   const [expandedCat, setExpandedCat] = useState<CategoryId | null>('pdf');
+  const { results: matchingTools, loading: searchLoading, error: searchError } =
+    useToolSearch(TOOLS, sidebarQuery);
 
   const isRtl = t.meta.dir === 'rtl';
 
@@ -66,7 +68,7 @@ export function CategoryDrawer({
 
   const toolsByCategory = useMemo(() => {
     const map = new Map<CategoryId, typeof TOOLS>();
-    const filtered = sidebarQuery.trim() ? filterTools(TOOLS, sidebarQuery) : TOOLS;
+    const filtered = sidebarQuery.trim() ? matchingTools : TOOLS;
     for (const cat of CATEGORIES) {
       map.set(
         cat.id,
@@ -74,7 +76,7 @@ export function CategoryDrawer({
       );
     }
     return map;
-  }, [sidebarQuery]);
+  }, [matchingTools, sidebarQuery]);
 
   const selectTool = (toolId: string) => {
     onNavigate({ type: 'tool', toolId });
@@ -212,7 +214,15 @@ export function CategoryDrawer({
 
             {/* Category Accordion List with Sliding Staggered Entrance */}
             <div className="flex-1 overflow-y-auto px-3 py-3 space-y-1.5">
-              {CATEGORIES.map((cat, catIdx) => {
+              {searchLoading ? (
+                <p role="status" aria-live="polite" className="px-3 py-8 text-center text-xs text-[var(--muted)]">
+                  {t.common.processing}
+                </p>
+              ) : searchError ? (
+                <p role="alert" className="px-3 py-8 text-center text-xs text-[var(--danger)]">
+                  {t.common.error}: {searchError instanceof Error ? searchError.message : String(searchError)}
+                </p>
+              ) : CATEGORIES.map((cat, catIdx) => {
                 const CatIcon = cat.icon;
                 const list = toolsByCategory.get(cat.id) ?? [];
                 if (sidebarQuery.trim() && list.length === 0) return null;

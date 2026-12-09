@@ -26,6 +26,7 @@ export default function ImageCropResizeTool() {
   const [rotation, setRotation] = useState(0);
   const [flipH, setFlipH] = useState(false);
   const [flipV, setFlipV] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const stageRef = useRef<HTMLCanvasElement>(null);
   const dragModeRef = useRef<'move' | 'resize' | 'new' | null>(null);
@@ -38,6 +39,7 @@ export default function ImageCropResizeTool() {
   const loadImage = (files: File[]) => {
     const file = files[0];
     if (!file) return;
+    setLoadError(null);
     setFileName(file.name.replace(/\.[^.]+$/, ''));
     const url = URL.createObjectURL(file);
     const el = new Image();
@@ -51,6 +53,10 @@ export default function ImageCropResizeTool() {
       setFlipV(false);
       setAspect('free');
       URL.revokeObjectURL(url);
+    };
+    el.onerror = () => {
+      URL.revokeObjectURL(url);
+      setLoadError(pick('无法读取此图片。请选择有效的图片文件。', 'Could not read this image. Choose a valid image file.'));
     };
     el.src = url;
   };
@@ -246,12 +252,18 @@ export default function ImageCropResizeTool() {
         hint={pick('上传图片并在画布上直接拖拽框选裁剪区域与调整尺寸', 'Drop an image to drag custom crop bounds, resize, rotate, or flip')}
       />
 
+      {loadError && (
+        <p role="alert" className="rounded-lg border border-[var(--danger)] bg-[var(--danger-soft)] px-3 py-2 text-sm text-[var(--danger)]">
+          {loadError}
+        </p>
+      )}
+
       {img && (
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <label className="td-label mb-1 block">{pick('裁剪比例', 'Aspect Lock')}</label>
-              <select value={aspect} onChange={(e) => setAspect(e.target.value as AspectPreset)} className="td-select">
+              <label htmlFor="crop-aspect" className="td-label mb-1 block">{pick('裁剪比例', 'Aspect Lock')}</label>
+              <select id="crop-aspect" value={aspect} onChange={(e) => setAspect(e.target.value as AspectPreset)} className="td-select">
                 <option value="free">{pick('自由拖选', 'Freehand Crop Box')}</option>
                 <option value="original">{pick('原始比例', 'Original Ratio')}</option>
                 <option value="1:1">1:1 ({pick('正方形', 'Square')})</option>
@@ -261,8 +273,9 @@ export default function ImageCropResizeTool() {
               </select>
             </div>
             <div>
-              <label className="td-label mb-1 block">{pick('输出宽度 (px)', 'Output Width (px)')}</label>
+              <label htmlFor="crop-output-width" className="td-label mb-1 block">{pick('输出宽度 (px)', 'Output Width (px)')}</label>
               <input
+                id="crop-output-width"
                 type="number"
                 min={1}
                 max={8000}
@@ -272,8 +285,9 @@ export default function ImageCropResizeTool() {
               />
             </div>
             <div>
-              <label className="td-label mb-1 block">{pick('输出高度 (px)', 'Output Height (px)')}</label>
+              <label htmlFor="crop-output-height" className="td-label mb-1 block">{pick('输出高度 (px)', 'Output Height (px)')}</label>
               <input
+                id="crop-output-height"
                 type="number"
                 min={1}
                 max={8000}
@@ -295,18 +309,20 @@ export default function ImageCropResizeTool() {
               <button
                 type="button"
                 onClick={() => setFlipH((v) => !v)}
+                aria-label={pick('水平翻转', 'Flip horizontally')}
                 className={`td-btn ${flipH ? 'td-btn-primary' : ''}`}
                 title={pick('水平翻转', 'Flip Horizontal')}
               >
-                <FlipHorizontal className="size-4" />
+                <FlipHorizontal className="size-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => setFlipV((v) => !v)}
+                aria-label={pick('垂直翻转', 'Flip vertically')}
                 className={`td-btn ${flipV ? 'td-btn-primary' : ''}`}
                 title={pick('垂直翻转', 'Flip Vertical')}
               >
-                <FlipVertical className="size-4" />
+                <FlipVertical className="size-4" aria-hidden="true" />
               </button>
             </div>
           </div>

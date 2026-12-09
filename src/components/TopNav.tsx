@@ -14,7 +14,7 @@ import {
   Star,
   Sun,
 } from 'lucide-react';
-import { LOCALES, SUPPORTED_LOCALES, useI18n } from '../i18n';
+import { LOCALE_INFO, SUPPORTED_LOCALES, useI18n } from '../i18n';
 import type { ThemeMode } from '../hooks/usePreferences';
 import { TOOLS } from '../tools/registry';
 import type { CategoryId } from '../types/tool';
@@ -112,10 +112,11 @@ export function TopNav({
         <button
           type="button"
           onClick={() => onNavigate({ type: 'home' })}
+          aria-label="ToolDeck"
           className="flex shrink-0 items-center gap-2 rounded-lg py-1 pe-1 text-start transition-opacity hover:opacity-85"
         >
           <BrandMark size={26} />
-          <span className="text-[15px] font-bold tracking-tight text-[var(--ink)]">
+          <span className="hidden text-[15px] font-bold tracking-tight text-[var(--ink)] min-[360px]:inline">
             ToolDeck
           </span>
         </button>
@@ -275,7 +276,7 @@ export function TopNav({
                   className="td-card absolute end-0 top-11 z-50 max-h-[70dvh] w-44 overflow-y-auto p-1.5 shadow-[var(--sh-lg)]"
                 >
                   {SUPPORTED_LOCALES.map((code) => {
-                    const info = LOCALES[code].meta;
+                    const info = LOCALE_INFO[code];
                     const active = code === locale;
                     return (
                       <button

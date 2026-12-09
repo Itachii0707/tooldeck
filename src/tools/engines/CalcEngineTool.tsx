@@ -24,18 +24,24 @@ export default function CalcEngineTool({ toolId }: { toolId?: string }) {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {spec.fields.map((f) => (
-          <div key={f.key} className="space-y-1.5">
-            <label className="td-label block">{f.label}</label>
-            <input
-              type={f.type}
-              step={f.step ?? 'any'}
-              value={values[f.key] ?? f.defaultValue}
-              onChange={(e) => setValues((prev) => ({ ...prev, [f.key]: e.target.value }))}
-              className="td-input font-mono text-sm font-semibold tabular-nums"
-            />
-          </div>
-        ))}
+        {spec.fields.map((f) => {
+          const inputId = `calc-${toolId ?? 'tool'}-${f.key}`;
+          return (
+            <div key={f.key} className="space-y-1.5">
+              <label htmlFor={inputId} className="td-label block">
+                {f.label}
+              </label>
+              <input
+                id={inputId}
+                type={f.type}
+                step={f.step ?? 'any'}
+                value={values[f.key] ?? f.defaultValue}
+                onChange={(e) => setValues((prev) => ({ ...prev, [f.key]: e.target.value }))}
+                className="td-input font-mono text-sm font-semibold tabular-nums"
+              />
+            </div>
+          );
+        })}
       </div>
 
       <div className="space-y-3 border-t border-[var(--edge)] pt-5">

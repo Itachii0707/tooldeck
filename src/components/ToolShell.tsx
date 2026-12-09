@@ -99,7 +99,7 @@ export function ToolShell({
             <span className="truncate font-semibold text-[var(--ink)]">{meta.title}</span>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             <button type="button" onClick={onToggleFavorite} className="td-btn">
               <Star
                 className={`size-3.5 ${isFavorite ? 'fill-current text-[var(--yellow)]' : ''}`}

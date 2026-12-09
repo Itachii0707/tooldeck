@@ -13,9 +13,9 @@ import {
   X,
 } from 'lucide-react';
 import { getToolCopy, useI18n } from '../i18n';
-import { filterTools } from '../lib/search';
 import { CATEGORIES, TOOLS, getToolById } from '../tools/registry';
 import type { CategoryId, ToolDefinition } from '../types/tool';
+import { useToolSearch } from '../hooks/useToolSearch';
 import { BrandMark } from './BrandMark';
 import type { LegalTab } from './LegalModal';
 import { MarqueeBanner } from './MarqueeBanner';
@@ -75,7 +75,7 @@ export function HomeView({
     return counts;
   }, []);
 
-  const visibleTools = useMemo(() => {
+  const baseTools = useMemo(() => {
     let base: ToolDefinition[];
     if (mode === 'favorites') {
       base = favorites
@@ -91,16 +91,19 @@ export function HomeView({
       base = TOOLS;
     }
 
-    if (query.trim()) {
-      const matchedIds = new Set(filterTools(base, query).map((item) => item.id));
-      return base.filter((tool) => matchedIds.has(tool.id));
-    }
-
-    if (mode !== 'favorites' && mode !== 'recent' && !showAllPresets) {
-      return base.filter((tool) => !tool.presetVariant);
-    }
     return base;
-  }, [mode, favorites, recent, selectedCategory, query, showAllPresets]);
+  }, [mode, favorites, recent, selectedCategory]);
+
+  const { results: searchResults, loading: searchLoading, error: searchError } =
+    useToolSearch(baseTools, query);
+
+  const visibleTools = useMemo(() => {
+    if (query.trim()) return searchResults;
+    if (mode !== 'favorites' && mode !== 'recent' && !showAllPresets) {
+      return baseTools.filter((tool) => !tool.presetVariant);
+    }
+    return baseTools;
+  }, [baseTools, mode, query, searchResults, showAllPresets]);
 
   const hiddenPresetCount = useMemo(() => {
     if (query.trim() || mode === 'favorites' || mode === 'recent') return 0;
@@ -468,7 +471,23 @@ export function HomeView({
         </div>
 
         {/* Empty State */}
-        {visibleTools.length === 0 ? (
+        {searchLoading ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="td-card px-6 py-12 text-center text-sm font-medium text-[var(--muted)]"
+          >
+            {t.common.processing}
+          </div>
+        ) : searchError ? (
+          <div
+            role="alert"
+            className="td-card px-6 py-8 text-center text-sm font-medium text-[var(--danger)]"
+          >
+            <p>{t.common.error}</p>
+            <p className="mt-1 text-xs">{searchError instanceof Error ? searchError.message : String(searchError)}</p>
+          </div>
+        ) : visibleTools.length === 0 ? (
           <div className="td-card flex flex-col items-center justify-center px-6 py-16 text-center">
             <p className="text-base font-semibold text-[var(--ink)]">
               {mode === 'favorites'
@@ -524,7 +543,9 @@ export function HomeView({
                       return (
                         <motion.div
                           key={tool.id}
+                          whileHover={{ y: -2 }}
                           whileTap={{ scale: 0.99 }}
+                          transition={{ duration: 0.14, ease: 'easeOut' }}
                           className="card group relative flex flex-col justify-between gap-2.5"
                         >
                           <div className="flex items-center justify-between gap-2">
@@ -592,7 +613,9 @@ export function HomeView({
               return (
                 <motion.div
                   key={tool.id}
+                  whileHover={{ y: -2 }}
                   whileTap={{ scale: 0.99 }}
+                  transition={{ duration: 0.14, ease: 'easeOut' }}
                   className="card group relative flex flex-col justify-between gap-3"
                 >
                   <div className="flex items-center justify-between gap-2">

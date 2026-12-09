@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CornerDownLeft, Search, X } from 'lucide-react';
 import { getToolCopy, useI18n } from '../i18n';
-import { filterTools } from '../lib/search';
 import { TOOLS } from '../tools/registry';
+import { useToolSearch } from '../hooks/useToolSearch';
 
 interface SearchModalProps {
   open: boolean;
@@ -17,7 +17,8 @@ export function SearchModal({ open, onClose, onSelectTool }: SearchModalProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const results = useMemo(() => filterTools(TOOLS, query).slice(0, 14), [query]);
+  const { results: matchingTools, loading, error } = useToolSearch(TOOLS, query);
+  const results = matchingTools.slice(0, 14);
 
   useEffect(() => {
     if (!open) return;
@@ -100,7 +101,15 @@ export function SearchModal({ open, onClose, onSelectTool }: SearchModalProps) {
         </div>
 
         <div className="max-h-[58vh] overflow-y-auto p-2">
-          {results.length === 0 ? (
+          {loading ? (
+            <div role="status" aria-live="polite" className="px-4 py-10 text-center text-sm font-medium text-[var(--muted)]">
+              {t.common.processing}
+            </div>
+          ) : error ? (
+            <div role="alert" className="px-4 py-10 text-center text-sm font-medium text-[var(--danger)]">
+              {t.common.error}: {error instanceof Error ? error.message : String(error)}
+            </div>
+          ) : results.length === 0 ? (
             <div className="px-4 py-10 text-center text-sm font-medium text-[var(--muted)]">
               {t.search.noResults}
             </div>

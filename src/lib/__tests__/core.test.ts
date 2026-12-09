@@ -21,9 +21,10 @@ import { filterTools } from '../search';
 import { formatSql, minifySql } from '../sql-format';
 import { optimizeSvg, svgToReactJsx } from '../svg-optimize';
 import { analyzeText, computeLineDiff, markdownToHtml } from '../text-diff';
-import { LOCALES, SUPPORTED_LOCALES, getToolCopy } from '../../i18n';
+import { getToolCopy, LOCALE_INFO, loadLocale, SUPPORTED_LOCALES } from '../../i18n';
 import { encryptPDF } from '@pdfsmaller/pdf-encrypt-lite';
 import { encodeAnimatedGif } from '../gif-encoder';
+import { CALC_CATALOG } from '../../tools/catalog/calcCatalog';
 import {
   buildDocxBlob,
   buildPptxBlob,
@@ -118,6 +119,21 @@ describe('new ToolDeck engines', () => {
   });
 });
 
+describe('calculator catalog', () => {
+  it('computes a non-empty default result for every calculator', () => {
+    for (const spec of CALC_CATALOG) {
+      const values = Object.fromEntries(spec.fields.map((field) => [field.key, field.defaultValue]));
+      const results = spec.compute(values);
+
+      expect(results.length, spec.id).toBeGreaterThan(0);
+      expect(
+        results.every((result) => result.label.trim() && result.value != null),
+        spec.id,
+      ).toBe(true);
+    }
+  });
+});
+
 describe('crypto & ids', () => {
   it('computes RFC 1321 MD5 test vectors', () => {
     expect(md5Text('')).toBe('d41d8cd98f00b204e9800998ecf8427e');
@@ -158,18 +174,25 @@ describe('color, cron, diff, text, ranges & magic bytes', () => {
     expect(contrastRatio({ r: 0, g: 0, b: 0 }, { r: 255, g: 255, b: 255 })).toBe(21);
   });
 
-  it('searches tools accent-insensitively across locales', () => {
-    const ids = (q: string) => filterTools(TOOLS, q).map((t) => t.id);
-    expect(ids('diferencas')).toContain('diff-checker');
-    expect(ids('Diferenças')).toContain('diff-checker');
-    expect(ids('差异')).toContain('diff-checker');
-    expect(ids('typescript')).toContain('json-to-ts');
-    expect(ids('no-such-tool-xyz')).toHaveLength(0);
+  it('searches tools accent-insensitively across locales', async () => {
+    const ids = async (q: string) => (await filterTools(TOOLS, q)).map((t) => t.id);
+    expect(await ids('diferencas')).toContain('diff-checker');
+    expect(await ids('Diferenças')).toContain('diff-checker');
+    expect(await ids('差异')).toContain('diff-checker');
+    expect(await ids('typescript')).toContain('json-to-ts');
+    expect(await ids('no-such-tool-xyz')).toHaveLength(0);
   });
 
-  it('registers 690+ unique tools across all 12 categories and resolves copy in all 11 locales', () => {
+  it('finds tools from natural-language requests and common synonyms', async () => {
+    const ids = async (q: string) => (await filterTools(TOOLS, q)).map((t) => t.id);
+    expect(await ids('please make my image smaller')).toContain('batch-image-resize');
+    expect(await ids('shrink pdf')).toContain('pdf-compress');
+    expect(await ids('convert photo to webp')).toContain('jpg-to-webp');
+  });
+
+  it('registers 690+ unique tools across all 12 categories and resolves copy in all 11 locales', async () => {
     expect(SUPPORTED_LOCALES).toEqual(['en', 'zh-CN', 'es', 'fr', 'de', 'pt', 'hi', 'ar', 'ja', 'ko', 'vi']);
-    expect(LOCALES.ar.meta.dir).toBe('rtl');
+    expect(LOCALE_INFO.ar.dir).toBe('rtl');
     expect(CATEGORIES).toHaveLength(12);
     expect(TOOLS.length).toBeGreaterThanOrEqual(690);
     expect(new Set(TOOLS.map((t) => t.id)).size).toBe(TOOLS.length);
@@ -230,11 +253,18 @@ describe('color, cron, diff, text, ranges & magic bytes', () => {
     expect(String.fromCharCode(...gif.slice(0, 6))).toBe('GIF89a');
     expect(gif[gif.length - 1]).toBe(0x3b);
 
+    const english = await loadLocale('en');
     for (const code of SUPPORTED_LOCALES) {
-      const pack = LOCALES[code];
+      const pack = await loadLocale(code);
+      expect(LOCALE_INFO[code]).toMatchObject({
+        label: pack.meta.label,
+        shortLabel: pack.meta.shortLabel,
+        htmlLang: pack.meta.htmlLang,
+        dir: pack.meta.dir,
+      });
       expect(pack.meta.label.length).toBeGreaterThan(0);
       if (code !== 'en') {
-        expect(pack.home.dropTitle).not.toBe(LOCALES.en.home.dropTitle);
+        expect(pack.home.dropTitle).not.toBe(english.home.dropTitle);
       }
       for (const cat of CATEGORIES) {
         expect(pack.categories[cat.id]?.name.length).toBeGreaterThan(0);
@@ -248,8 +278,8 @@ describe('color, cron, diff, text, ranges & magic bytes', () => {
       }
     }
 
-    expect(filterTools(TOOLS, 'compound interest').map((t) => t.id)).toContain('compound-interest');
-    expect(filterTools(TOOLS, 'png to jpg').map((t) => t.id)).toContain('png-to-jpg');
+    expect((await filterTools(TOOLS, 'compound interest')).map((t) => t.id)).toContain('compound-interest');
+    expect((await filterTools(TOOLS, 'png to jpg')).map((t) => t.id)).toContain('png-to-jpg');
   });
 
   it('compiles PDFs, OOXML archives, offline summaries, and RC4 encrypted PDFs', async () => {

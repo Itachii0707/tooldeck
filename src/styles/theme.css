@@ -511,6 +511,11 @@ html[data-motion="reduced"] *::after {
     width: max-content;
     align-items: center;
     animation: td-marquee 22s linear infinite;
+    animation-play-state: paused;
+  }
+
+  .td-marquee[data-visible="true"] .td-marquee-track {
+    animation-play-state: running;
   }
 
   .td-marquee:hover .td-marquee-track {

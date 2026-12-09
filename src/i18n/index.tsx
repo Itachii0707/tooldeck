@@ -1,31 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { en } from './locales/en';
-import { zhCN } from './locales/zh-CN';
-import { es } from './locales/es';
-import { fr } from './locales/fr';
-import { de } from './locales/de';
-import { pt } from './locales/pt';
-import { hi } from './locales/hi';
-import { ar } from './locales/ar';
-import { ja } from './locales/ja';
-import { ko } from './locales/ko';
-import { vi } from './locales/vi';
 import type { LocaleCode, LocaleMessages, ToolLocaleText } from './types';
 import type { ToolDefinition } from '../types/tool';
-
-export const LOCALES: Record<LocaleCode, LocaleMessages> = {
-  en,
-  'zh-CN': zhCN,
-  es,
-  fr,
-  de,
-  pt,
-  hi,
-  ar,
-  ja,
-  ko,
-  vi,
-};
 
 export const SUPPORTED_LOCALES: LocaleCode[] = [
   'en',
@@ -41,12 +17,70 @@ export const SUPPORTED_LOCALES: LocaleCode[] = [
   'vi',
 ];
 
+export const LOCALE_INFO: Record<
+  LocaleCode,
+  Pick<LocaleMessages['meta'], 'label' | 'shortLabel' | 'htmlLang' | 'dir'>
+> = {
+  en: { label: 'English', shortLabel: 'EN', htmlLang: 'en', dir: 'ltr' },
+  'zh-CN': { label: '简体中文', shortLabel: '中文', htmlLang: 'zh-CN', dir: 'ltr' },
+  es: { label: 'Español', shortLabel: 'ES', htmlLang: 'es', dir: 'ltr' },
+  fr: { label: 'Français', shortLabel: 'FR', htmlLang: 'fr', dir: 'ltr' },
+  de: { label: 'Deutsch', shortLabel: 'DE', htmlLang: 'de', dir: 'ltr' },
+  pt: { label: 'Português', shortLabel: 'PT', htmlLang: 'pt', dir: 'ltr' },
+  hi: { label: 'हिन्दी', shortLabel: 'HI', htmlLang: 'hi', dir: 'ltr' },
+  ar: { label: 'العربية', shortLabel: 'العربية', htmlLang: 'ar', dir: 'rtl' },
+  ja: { label: '日本語', shortLabel: '日本語', htmlLang: 'ja', dir: 'ltr' },
+  ko: { label: '한국어', shortLabel: '한국어', htmlLang: 'ko', dir: 'ltr' },
+  vi: { label: 'Tiếng Việt', shortLabel: 'VI', htmlLang: 'vi', dir: 'ltr' },
+};
+
+const localeLoaders: Record<LocaleCode, () => Promise<LocaleMessages>> = {
+  en: async () => en,
+  'zh-CN': () => import('./locales/zh-CN').then((module) => module.zhCN),
+  es: () => import('./locales/es').then((module) => module.es),
+  fr: () => import('./locales/fr').then((module) => module.fr),
+  de: () => import('./locales/de').then((module) => module.de),
+  pt: () => import('./locales/pt').then((module) => module.pt),
+  hi: () => import('./locales/hi').then((module) => module.hi),
+  ar: () => import('./locales/ar').then((module) => module.ar),
+  ja: () => import('./locales/ja').then((module) => module.ja),
+  ko: () => import('./locales/ko').then((module) => module.ko),
+  vi: () => import('./locales/vi').then((module) => module.vi),
+};
+
+const loadedLocalePacks: Partial<Record<LocaleCode, LocaleMessages>> = { en };
+const localePackPromises: Partial<Record<LocaleCode, Promise<LocaleMessages>>> = {};
+
+export function loadLocale(code: LocaleCode): Promise<LocaleMessages> {
+  const loaded = loadedLocalePacks[code];
+  if (loaded) return Promise.resolve(loaded);
+
+  const pending = localePackPromises[code];
+  if (pending) return pending;
+
+  const request = localeLoaders[code]()
+    .then((pack) => {
+      loadedLocalePacks[code] = pack;
+      return pack;
+    })
+    .catch((error: unknown) => {
+      delete localePackPromises[code];
+      throw error;
+    });
+  localePackPromises[code] = request;
+  return request;
+}
+
+export function loadAllLocales(): Promise<LocaleMessages[]> {
+  return Promise.all(SUPPORTED_LOCALES.map(loadLocale));
+}
+
 const STORAGE_KEY = 'tooldeck-locale';
 
 function detectInitialLocale(): LocaleCode {
   try {
     const saved = localStorage.getItem(STORAGE_KEY) as LocaleCode | null;
-    if (saved && saved in LOCALES) return saved;
+    if (saved && SUPPORTED_LOCALES.includes(saved)) return saved;
   } catch {
     // Ignore storage access failures in private/restricted modes.
   }
@@ -89,9 +123,13 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<LocaleCode>(detectInitialLocale);
+  const [loadedLocales, setLoadedLocales] = useState<Partial<Record<LocaleCode, LocaleMessages>>>(() => ({
+    en,
+  }));
+  const [localeLoadError, setLocaleLoadError] = useState<unknown>(null);
 
   const setLocale = useCallback((next: LocaleCode) => {
-    if (!(next in LOCALES)) return;
+    if (!SUPPORTED_LOCALES.includes(next)) return;
     setLocaleState(next);
     try {
       localStorage.setItem(STORAGE_KEY, next);
@@ -113,13 +151,35 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const t = LOCALES[locale];
+  const t = loadedLocales[locale] ?? en;
   const [phraseMap, setPhraseMap] = useState<Record<string, Partial<Record<LocaleCode, string>>>>({});
 
   useEffect(() => {
-    document.documentElement.lang = t.meta.htmlLang;
-    document.documentElement.dir = t.meta.dir;
-  }, [t.meta.htmlLang, t.meta.dir]);
+    document.documentElement.lang = LOCALE_INFO[locale].htmlLang;
+    document.documentElement.dir = LOCALE_INFO[locale].dir;
+  }, [locale]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLocaleLoadError(null);
+    void loadLocale(locale)
+      .then((pack) => {
+        if (!cancelled) {
+          setLoadedLocales((previous) =>
+            previous[locale] === pack ? previous : { ...previous, [locale]: pack },
+          );
+        }
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          console.error(`Failed to load the ${locale} language pack.`, error);
+          setLocaleLoadError(error);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [locale]);
 
   useEffect(() => {
     if (locale === 'en' || locale === 'zh-CN') return;
@@ -150,7 +210,20 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     [locale, t, setLocale, toggleLocale, pick],
   );
 
-  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+  return (
+    <I18nContext.Provider value={value}>
+      {localeLoadError !== null && (
+        <div
+          role="alert"
+          className="border-b border-[var(--danger)] bg-[var(--surface)] px-4 py-2 text-center text-xs text-[var(--danger)]"
+        >
+          Could not load {LOCALE_INFO[locale].label}; showing English.{' '}
+          {localeLoadError instanceof Error ? localeLoadError.message : String(localeLoadError)}
+        </div>
+      )}
+      {children}
+    </I18nContext.Provider>
+  );
 }
 
 export function useI18n(): I18nContextValue {

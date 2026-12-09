@@ -1,4 +1,5 @@
-import { LOCALES } from '../i18n';
+import { loadAllLocales } from '../i18n';
+import type { LocaleMessages } from '../i18n';
 import type { ToolDefinition } from '../types/tool';
 
 /**
@@ -13,9 +14,51 @@ function fold(value: string): string {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
-const haystackCache = new WeakMap<ToolDefinition, string>();
+const QUERY_FILLER_WORDS = new Set([
+  'a',
+  'an',
+  'can',
+  'do',
+  'for',
+  'how',
+  'i',
+  'into',
+  'make',
+  'me',
+  'my',
+  'please',
+  'the',
+  'to',
+  'turn',
+  'want',
+  'you',
+]);
 
-function getHaystack(tool: ToolDefinition): string {
+const SEARCH_SYNONYMS: Record<string, readonly string[]> = {
+  smaller: ['compress', 'reduce', 'resize', 'shrink'],
+  shrink: ['compress', 'reduce', 'resize', 'smaller'],
+  reduce: ['compress', 'resize', 'shrink', 'smaller'],
+  resize: ['dimensions', 'scale'],
+  photo: ['image'],
+  image: ['photo'],
+  convert: ['format', 'transform'],
+  remove: ['delete', 'strip'],
+};
+
+const haystackCache = new WeakMap<ToolDefinition, string>();
+let localePacksPromise: Promise<LocaleMessages[]> | undefined;
+
+function loadSearchLocalePacks(): Promise<LocaleMessages[]> {
+  if (!localePacksPromise) {
+    localePacksPromise = loadAllLocales().catch((error: unknown) => {
+      localePacksPromise = undefined;
+      throw error;
+    });
+  }
+  return localePacksPromise;
+}
+
+function getHaystack(tool: ToolDefinition, locales: LocaleMessages[]): string {
   const cached = haystackCache.get(tool);
   if (cached !== undefined) return cached;
 
@@ -28,7 +71,7 @@ function getHaystack(tool: ToolDefinition): string {
     ...tool.keywords,
   ];
 
-  for (const locale of Object.values(LOCALES)) {
+  for (const locale of locales) {
     const tt = locale.tools[tool.id];
     if (tt) {
       parts.push(tt.title, tt.summary, tt.description);
@@ -47,13 +90,21 @@ function getHaystack(tool: ToolDefinition): string {
 /**
  * Search tools across ALL installed locales + English catalog metadata.
  */
-export function filterTools(tools: ToolDefinition[], query: string): ToolDefinition[] {
+export async function filterTools(tools: ToolDefinition[], query: string): Promise<ToolDefinition[]> {
   const q = query.trim();
   if (!q) return tools;
-  const terms = fold(q).split(/\s+/).filter(Boolean);
+  const terms = fold(q)
+    .split(/\s+/)
+    .filter((term) => term && !QUERY_FILLER_WORDS.has(term));
+  if (terms.length === 0) return tools;
+  const locales = await loadSearchLocalePacks();
 
   return tools.filter((tool) => {
-    const haystack = getHaystack(tool);
-    return terms.every((term) => haystack.includes(term));
+    const haystack = getHaystack(tool, locales);
+    return terms.every((term) =>
+      [term, ...(SEARCH_SYNONYMS[term] ?? [])].some((candidate) =>
+        haystack.includes(candidate),
+      ),
+    );
   });
 }

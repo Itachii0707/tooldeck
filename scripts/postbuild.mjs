@@ -7,6 +7,26 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const DIST_DIR = path.join(ROOT, 'dist');
 const ASSETS_DIR = path.join(DIST_DIR, 'assets');
 const SITE_URL = 'https://tooldeck.vercel.app';
+const LOCALE_CHUNK_PREFIXES = [
+  'ar-',
+  'de-',
+  'es-',
+  'fr-',
+  'hi-',
+  'ja-',
+  'ko-',
+  'pt-',
+  'vi-',
+  'zh-CN-',
+  'phrases-',
+];
+const SHELL_CHUNK_PREFIXES = [
+  'CategoryDrawer-',
+  'LegalModal-',
+  'SearchModal-',
+  'ToolShell-',
+  'WelcomeView-',
+];
 
 async function generateSitemapAndServiceWorker() {
   if (!fs.existsSync(DIST_DIR)) {
@@ -62,6 +82,13 @@ async function generateSitemapAndServiceWorker() {
 
   // 3. Collect lightweight core shell + self-hosted font assets for PWA precache
   const assetFiles = fs.existsSync(ASSETS_DIR) ? fs.readdirSync(ASSETS_DIR) : [];
+  const missingShellChunks = SHELL_CHUNK_PREFIXES.filter(
+    (prefix) => !assetFiles.some((file) => file.startsWith(prefix) && file.endsWith('.js')),
+  );
+  if (missingShellChunks.length > 0) {
+    throw new Error(`Missing offline shell chunks: ${missingShellChunks.join(', ')}`);
+  }
+
   const coreAssets = assetFiles
     .filter((f) => {
       if (f.endsWith('.woff2')) return f.includes('latin-');
@@ -71,7 +98,9 @@ async function generateSitemapAndServiceWorker() {
           f.startsWith('index-') ||
           f.startsWith('vendor-react-') ||
           f.startsWith('vendor-icons-') ||
-          f.startsWith('vendor-motion-')
+          f.startsWith('vendor-motion-') ||
+          LOCALE_CHUNK_PREFIXES.some((prefix) => f.startsWith(prefix)) ||
+          SHELL_CHUNK_PREFIXES.some((prefix) => f.startsWith(prefix))
         );
       }
       return false;

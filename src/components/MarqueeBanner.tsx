@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { TOOLS } from '../tools/registry';
 
 const MARQUEE_ITEMS = [
@@ -29,8 +30,29 @@ function MarqueeStrip({ hidden = false }: { hidden?: boolean }) {
 
 /** Seamless infinite looping marquee banner adapted to ToolDeck's Light/Dark Swiss palette. */
 export function MarqueeBanner({ className = '' }: { className?: string }) {
+  const marqueeRef = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const element = marqueeRef.current;
+    if (!element) return;
+    if (!('IntersectionObserver' in window)) {
+      setIsVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { rootMargin: '64px' },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div
+      ref={marqueeRef}
+      data-visible={isVisible}
       className={`td-marquee rounded-xl border border-[var(--edge)] bg-[var(--surface)] py-2.5 shadow-[var(--sh-sm)] ${className}`}
     >
       <div className="td-marquee-track">
